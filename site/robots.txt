@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://www.alphamercurymentory.com.br/sitemap.xml

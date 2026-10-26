@@ -1,0 +1,51 @@
+RECOMEÇO | Operação na Netcup
+Atualizado em 25/10/2026. Horário de referência: America/Sao_Paulo.
+
+ESTADO VERIFICADO
+Site: https://www.alphamercurymentory.com.br/
+Repositório privado: https://github.com/tjsasakifln/recomeco
+Release ativo: /var/www/recomeco/releases/20261025-editorial-v6
+HTML: 899947 bytes. SHA-256: f8be3e4cf8108e14c4afec06ce5f2739b91a0f0df8481873736075b90b2abee6
+HTTPS e teste público de cadastro confirmados. Fixtures removidas.
+
+ARQUITETURA
+Nginx serve /var/www/recomeco/current. Backend em /opt/recomeco-waitlist,
+serviço recomeco-waitlist, escuta privada 127.0.0.1:18769. Banco privado em
+/var/lib/recomeco-waitlist/waitlist.sqlite3, fora do webroot.
+Certificado para raiz e www válido até 23/01/2027 às 20:13:09 UTC, com certbot.timer
+ativo na conferência. HTTP e raiz HTTPS redirecionam 308 ao www HTTPS.
+A 159.195.18.88 e www CNAME raiz; DNS mantido no Registro.br.
+
+FONTE CANÔNICA
+Repositório privado recomeco: site/ contém o HTML autossuficiente, marca e
+licenças; backend/ contém aplicação, consentimento e testes; deploy/ contém
+configuração, preparação de releases e readback com rollback; scripts/ contém
+validação e incorporação dos ativos. docs/ registra esta revisão.
+Não incluir banco, inscrições, CSVs, credenciais, certificados ou manuscrito.
+
+PUBLICAÇÃO
+Siga deploy/README.md. Valide o site e prepare uma pasta de staging nova usando
+prepare-release.sh. Copie o staging por SSH ec-prod. Execute deploy-release.sh
+com staging e nome de release novos. O script confere sete hashes, saúde dos
+serviços, Nginx e readback HTTPS, com rollback limitado ao RECOMEÇO.
+Depois execute o smoke sintético no servidor com hash e identificador de teste
+atualizados. Confirme a limpeza. Não configure publicação automática sem nova
+instrução. Nunca altere outros sites nem copie bancos para o GitHub.
+
+LISTA DE ESPERA
+Mentoria em preparação. Nome, e-mail, WhatsApp e consentimento explícito.
+Sem envio automático de mensagens, preço ou data inventados.
+Operações privadas de exportação, exclusão a pedido e backup estão documentadas
+em backend/README.md; exigem SSH e destino privado. Não há listagem pela web.
+Preserve consent-2026-10-25-v1.md enquanto houver registros desta versão.
+
+RETORNO
+Release anterior recuperável: /var/www/recomeco/releases/20261025-editorial-v5.
+Restaurar também a configuração Nginx correspondente, pois a CSP muda quando
+os scripts mudam. Validar Nginx antes de recarregar e conferir por HTTPS.
+
+ENTREGAS
+RECOMECO_site_lista_espera.html: idêntico ao HTML publicado.
+RECOMECO_netcup_completo.zip: cópia do conteúdo versionado do repositório,
+com manifesto SHA-256. Não contém banco nem chaves.
+RECOMECO_REVISAO_UI_UX.txt: resultados e limites da revisão.

@@ -1,0 +1,13 @@
+{
+  "name": "recomeco",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Site RECOMEÇO, lista de espera e operação de publicação.",
+  "scripts": {
+    "brand": "node site/build-brand.cjs && node scripts/embed-brand.cjs",
+    "validate": "python scripts/validate_site.py"
+  },
+  "devDependencies": {
+    "sharp": "0.35.5"
+  }
+}

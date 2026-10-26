@@ -1,0 +1,61 @@
+{
+  "release": "20261025-editorial-v6",
+  "verifiedAt": "2026-10-25T21:58:17.204265-03:00",
+  "site": "https://www.alphamercurymentory.com.br/",
+  "repository": "https://github.com/tjsasakifln/recomeco",
+  "htmlSha256": "f8be3e4cf8108e14c4afec06ce5f2739b91a0f0df8481873736075b90b2abee6",
+  "htmlBytes": 899947,
+  "viewportWidths": [
+    320,
+    390,
+    768,
+    1024,
+    1440
+  ],
+  "documentWidths": [
+    305,
+    375,
+    753,
+    1009,
+    1425
+  ],
+  "horizontalDocumentOverflow": false,
+  "brand": "transparent; SVG adapts to dark color scheme; inspected at96/48/32/16px",
+  "manualChecks": [
+    "mobile menu and quiz focus return",
+    "first-visit quiz and return without popup",
+    "native decimal typing1750,75 interpreted1750.75",
+    "cancel preserves debt1500.50; save updates1750.75",
+    "empty required creditor blocks save",
+    "agreement paid13 of12 blocked; increasing total to15 permits save",
+    "proposal fees10 with none blocked; changing to upfront permits save; total1515.00",
+    "report close restores focus to openReport",
+    "editor reopening starts at top",
+    "four mobile filters visible in2x2grid"
+  ],
+  "backendTests": "10 passed in Ubuntu/WSL; Windows teardown has SQLite file-lock limitation",
+  "publicSmoke": {
+    "site_sha256": "f8be3e4cf8108e14c4afec06ce5f2739b91a0f0df8481873736075b90b2abee6",
+    "site": "200 and expected hash/security headers",
+    "canonical_redirects": true,
+    "private_paths": true,
+    "csrf_origin": 403,
+    "save_and_duplicate": "200 with identical response",
+    "db_single_row": true,
+    "rate_limit": [
+      200,
+      200,
+      200,
+      429,
+      429
+    ],
+    "synthetic_records_removed": true
+  },
+  "publicManifest": "7 assets verified before and after publication",
+  "otherNginxSitesUnchanged": 9,
+  "limits": [
+    "Viewport emulation in Chrome; no physical-device or assistive-technology certification",
+    "No external designer endorsement",
+    "Clipboard failure and storage-conflict branches were reviewed in source, not induced through browser"
+  ]
+}
