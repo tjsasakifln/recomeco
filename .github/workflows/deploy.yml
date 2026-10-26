@@ -1,0 +1,87 @@
+name: Validar e publicar na Netcup
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: recomeco-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validar site e backend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Instalar dependências fixadas
+        run: npm ci
+      - name: Validar HTML, âncoras e JavaScript
+        run: python scripts/validate_site.py
+      - name: Reconstruir os ativos sem divergências
+        run: |
+          npm run brand
+          git diff --exit-code -- site
+      - name: Testar backend sem dados reais
+        run: python -m unittest discover -s backend -p 'test_*.py' -v
+      - name: Testar receptor e rollback em ambiente isolado
+        run: python -m unittest discover -s deploy -p 'test_ci_receive.py' -v
+
+  deploy:
+    name: Publicar site
+    needs: validate
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://www.alphamercurymentory.com.br/
+    concurrency:
+      group: recomeco-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Preparar pacote de arquivos públicos
+        run: python deploy/build_ci_bundle.py "$RUNNER_TEMP/recomeco.tar"
+      - name: Publicar por acesso SSH restrito
+        env:
+          DEPLOY_KEY: ${{ secrets.NETCUP_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ vars.NETCUP_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ vars.NETCUP_HOST }}
+          DEPLOY_PORT: ${{ vars.NETCUP_PORT }}
+          DEPLOY_USER: ${{ vars.NETCUP_USER }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          key_dir=$(mktemp -d)
+          trap 'rm -f "$key_dir/key" "$key_dir/known_hosts"; rmdir "$key_dir"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$key_dir/key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$key_dir/known_hosts"
+          unset DEPLOY_KEY DEPLOY_KNOWN_HOSTS
+          ssh -T -i "$key_dir/key" -p "$DEPLOY_PORT" \
+            -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$key_dir/known_hosts" \
+            -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 \
+            "$DEPLOY_USER@$DEPLOY_HOST" < "$RUNNER_TEMP/recomeco.tar" | tee "$RUNNER_TEMP/deploy-result.json"
+          printf '%s\n' 'Site publicado e conferido por HTTPS. Backend preservado.' >> "$GITHUB_STEP_SUMMARY"
