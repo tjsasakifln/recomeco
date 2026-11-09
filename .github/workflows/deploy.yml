@@ -33,6 +33,8 @@ jobs:
         run: npm ci
       - name: Validar HTML, âncoras e JavaScript
         run: python scripts/validate_site.py
+      - name: Validar design, teclado e acessibilidade em Chrome
+        run: npm run test:design
       - name: Reconstruir os ativos sem divergências
         run: |
           npm run brand

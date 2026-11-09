@@ -1,0 +1,210 @@
+{
+  "mode": "candidate",
+  "engine": "Chrome/Playwright",
+  "checks": [
+    {
+      "id": "layout",
+      "detail": "Sem transbordo nas cinco rotas e 404, de 320 a 1440 px",
+      "status": "pass",
+      "observed": "78 combinações"
+    },
+    {
+      "id": "hero",
+      "detail": "Ação e preço no primeiro quadro móvel; capa íntegra no desktop",
+      "status": "pass",
+      "observed": [
+        {
+          "width": 320,
+          "height": 568,
+          "h1": 121,
+          "header": 65,
+          "cta": 408,
+          "price": 495,
+          "cover": 604,
+          "ratio": 0.6666666666666666
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "h1": 103,
+          "header": 65,
+          "cta": 368,
+          "price": 455,
+          "cover": 568,
+          "ratio": 0.6666666666666666
+        },
+        {
+          "width": 1280,
+          "height": 900,
+          "h1": 294,
+          "header": 71,
+          "cta": 635,
+          "price": 666,
+          "cover": 200,
+          "ratio": 0.6666666666666666
+        }
+      ]
+    },
+    {
+      "id": "menu",
+      "detail": "Menu móvel acessível por teclado, Escape e retorno de foco",
+      "status": "pass",
+      "observed": "abertura, Tab, Escape, foco"
+    },
+    {
+      "id": "dialog",
+      "detail": "Exercício e amostra: fechamento, foco e próximos passos",
+      "status": "pass",
+      "observed": "exercício em 320 px, matemática, apoio sem compra, amostra e foco"
+    },
+    {
+      "id": "lesson-paths",
+      "detail": "Quatro situações, oito escolhas e quatro explicações; compra opcional e foco em cada tela",
+      "status": "pass",
+      "observed": [
+        "organizar",
+        "negociar",
+        "comparar",
+        "acompanhar"
+      ]
+    },
+    {
+      "id": "deep-links",
+      "detail": "Dez entradas do caderno e retorno do exercício para o título visível",
+      "status": "pass",
+      "observed": "rotas diretas e exercício → acordos"
+    },
+    {
+      "id": "disclosure",
+      "detail": "Capítulos, FAQ e aviso de privacidade funcionam pelo teclado",
+      "status": "pass",
+      "observed": "12 capítulos, 9 dúvidas e foco no aviso de privacidade"
+    },
+    {
+      "id": "reading-system",
+      "detail": "Guias e home usam as mesmas fontes; 404 mantém status real",
+      "status": "pass",
+      "observed": "cinco canônicas, recuperação 404 e colofão comum"
+    },
+    {
+      "id": "records",
+      "detail": "Adição, edição inválida, confirmação segura e foco no registro seguinte",
+      "status": "pass",
+      "observed": "3 registros fictícios; decimal, cancelamento e remoção do registro intermediário"
+    },
+    {
+      "id": "personal-plan",
+      "detail": "Plano e etapas: foco, tabelas, reflow e impressão local",
+      "status": "pass",
+      "observed": "6 tabelas com legenda, foco restaurado e PDF gerado em memória"
+    },
+    {
+      "id": "backup",
+      "detail": "Backup com confirmação, importação local e restauração da versão anterior",
+      "status": "pass",
+      "observed": "arquivo JSON simulado, prévia e recuperação do inventário"
+    },
+    {
+      "id": "display-preferences",
+      "detail": "Cores do sistema, foco, disclosure e movimento reduzido",
+      "status": "pass",
+      "observed": {
+        "forced": true,
+        "outline": 2,
+        "border": 1,
+        "motion": "auto"
+      }
+    },
+    {
+      "id": "workbook-motion",
+      "detail": "O foco do caderno chega após a rolagem ou imediatamente com movimento reduzido",
+      "status": "pass",
+      "observed": "foco após scrollend e foco imediato com redução de movimento"
+    },
+    {
+      "id": "workbook",
+      "detail": "Caderno: dez ferramentas navegáveis e sem rolagem horizontal",
+      "status": "pass",
+      "observed": [
+        "budget",
+        "debts",
+        "priority",
+        "capacity",
+        "script",
+        "proposals",
+        "validation",
+        "agreements",
+        "emergency",
+        "future"
+      ]
+    },
+    {
+      "id": "form",
+      "detail": "Campos, ajuda e estados de erro/sucesso na lista com fixture local",
+      "status": "pass",
+      "observed": "sem coleta em produção; erro preserva e sucesso confirma"
+    },
+    {
+      "id": "no-js",
+      "detail": "Leitura e compra sem JS; navegação sem gatilho inerte",
+      "status": "pass",
+      "observed": "HTML visível, checkout e guias por âncora"
+    },
+    {
+      "id": "runtime",
+      "detail": "Sem exceções no JavaScript do fluxo comum",
+      "status": "pass",
+      "observed": 0
+    },
+    {
+      "id": "axe:/#inicio",
+      "detail": "axe-core: /#inicio",
+      "status": "pass",
+      "observed": []
+    },
+    {
+      "id": "axe:/guias/",
+      "detail": "axe-core: /guias/",
+      "status": "pass",
+      "observed": []
+    },
+    {
+      "id": "axe:/guias/organizar-dividas/",
+      "detail": "axe-core: /guias/organizar-dividas/",
+      "status": "pass",
+      "observed": []
+    },
+    {
+      "id": "axe:/guias/negociar-dividas/",
+      "detail": "axe-core: /guias/negociar-dividas/",
+      "status": "pass",
+      "observed": []
+    },
+    {
+      "id": "axe:/guias/acordo-cabe-no-orcamento/",
+      "detail": "axe-core: /guias/acordo-cabe-no-orcamento/",
+      "status": "pass",
+      "observed": []
+    },
+    {
+      "id": "axe:/__404_design__",
+      "detail": "axe-core: /__404_design__",
+      "status": "pass",
+      "observed": []
+    },
+    {
+      "id": "axe:dialog",
+      "detail": "axe-core: /#inicio",
+      "status": "pass",
+      "observed": []
+    },
+    {
+      "id": "axe:workbook",
+      "detail": "axe-core: /#ferramentas",
+      "status": "pass",
+      "observed": []
+    }
+  ],
+  "passed": 25,
+  "total": 25
+}

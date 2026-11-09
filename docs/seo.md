@@ -37,6 +37,20 @@ Referências: [requisitos do Google](https://developers.google.com/search/docs/e
 [sitemaps](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
 e [Inspeção de URL](https://support.google.com/webmasters/answer/9012289).
 
+Em 9 de novembro de 2026, o sitemap estava processado, com cinco páginas
+encontradas. A Inspeção de URL confirmou duas no índice:
+
+| URL canônica | Estado observado no Search Console |
+| --- | --- |
+| `/` | Detectada, mas não indexada no momento |
+| `/guias/` | Detectada, mas não indexada no momento |
+| `/guias/organizar-dividas/` | Indexada |
+| `/guias/negociar-dividas/` | Detectada, mas não indexada no momento |
+| `/guias/acordo-cabe-no-orcamento/` | Indexada |
+
+Esta é uma leitura do índice das URLs. Ela não confirma que o Google já
+rastreou a versão mais recente nem mede tráfego ou vendas.
+
 ## Medir e melhorar
 
 Compare impressões, cliques e CTR por página e consulta no Search Console

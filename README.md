@@ -6,16 +6,16 @@ guias e caderno gratuitos e lista de espera da mentoria ainda em preparação.
 
 ## Estrutura
 
-- `site/`: home autossuficiente, guias públicos, página de erro, ativos e licenças.
+- `site/`: home, guias públicos, página de erro, ativos e licenças.
 - `backend/`: serviço Python/SQLite da lista de espera, teste e documentação de
   operação privada.
 - `deploy/`: modelos Nginx, gerador de CSP e smoke público do servidor.
-- `scripts/`: validações estáticas sem acesso à produção.
+- `scripts/`: validações estáticas e testes de navegador em uma origem local.
 
-O HTML é propositalmente autossuficiente: fontes, capa e ícones são incorporados
-para servir o conteúdo sem dependências de terceiros. A plantinha é vetor próprio
-em `site/logo-plantinha.svg`; o favicon e o ícone para dispositivos móveis usam
-fundo transparente.
+A capa e os ícones da home estão no HTML. Todas as rotas carregam do próprio
+domínio o CSS e as fontes compartilhadas. A plantinha é um vetor próprio em
+`site/logo-plantinha.svg`; favicon e ícone para dispositivos móveis têm fundo
+transparente. Veja o [guia de design](docs/design/README.md).
 
 ## Desenvolvimento e validação
 
@@ -26,11 +26,12 @@ dependência local e execute:
 npm install
 npm run brand
 python scripts/validate_site.py
+npm run test:design
 ```
 
 `npm run brand` recria os arquivos em `site/assets/` e atualiza a plantinha do
-cabeçalho e as referências de ícones incorporadas no HTML, mantendo a página
-como um único arquivo portátil.
+cabeçalho e as referências de ícones incorporadas no HTML. Para os testes de
+design, instale o Chrome ou informe seu caminho em `RECOMECO_CHROME`.
 
 ## Dados e segurança
 
@@ -61,7 +62,8 @@ público. O favicon SVG ajusta as cores ao tema escuro mantendo transparência.
 ## Deploy automático do site
 
 Pushes na branch `main` e execuções manuais pelo GitHub Actions validam o HTML,
-reconstroem os ativos e testam o backend e o receptor antes de publicar.
+testam design e acessibilidade em Chrome, reconstroem os ativos e testam o backend
+e o receptor antes de publicar.
 Pull requests executam a validação, mas não fazem
 deploy. A publicação automática é somente do frontend; o backend continua sob
 revisão e publicação controlada.
