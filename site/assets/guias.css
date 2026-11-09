@@ -29,6 +29,8 @@ h3 { margin: .15em 0 .4em; font-size: 1.09rem; }
 .masthead { justify-content: space-between; flex-wrap: wrap; padding-block: 10px; }
 .masthead nav { flex-wrap: wrap; gap: 0 16px; }
 .masthead nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: .9rem; font-weight: 650; }
+.masthead nav .guide-nav-buy { padding: 7px 11px; border: 1px solid var(--forest); border-radius: 4px; background: var(--forest); color: white; font-weight: 750; text-decoration: none; }
+.masthead nav .guide-nav-buy:hover { background: #0c2516; }
 .brand { gap: 6px; font: 700 1.17rem/1 Georgia, serif; letter-spacing: .12em; text-decoration: none; }
 .editorial { padding-block: clamp(20px, 4vw, 46px) 45px; }
 .breadcrumb { color: var(--muted); font-size: .88rem; margin-bottom: 17px; }
@@ -58,10 +60,16 @@ h3 { margin: .15em 0 .4em; font-size: 1.09rem; }
 .button.secondary:hover { background: #e6eadc; }
 .purchase { display: grid; align-items: center; gap: 10px 22px; margin-block: 26px; padding: clamp(17px, 4vw, 28px); background: #e7ecdf; border: 1px solid #bfc7b8; }
 .purchase p:last-child { margin-bottom: 0; }
+.purchase .note { margin-bottom: 0; }
+.preview-link { display: inline-flex; align-items: center; min-height: 44px; font-size: .9rem; }
 .sources { padding-top: 17px; border-top: 1px solid var(--line); font-size: .92rem; }
 .sources h2 { font-size: 1.24rem; }
 .footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; padding-block: 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: .86rem; }
 .missing-page .copy { margin-inline: 0; }
+
+@media (max-width: 480px) {
+  .masthead nav { gap: 0 10px; }
+}
 
 @media (min-width: 690px) {
   .guide-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

@@ -45,9 +45,15 @@ páginas com impressões suficientes e poucos cliques para a intenção observad
 Atualize exemplos e fontes com base nas dúvidas reais; não publique variações
 redundantes do mesmo artigo para aumentar o número de páginas.
 
-Na Kiwify, filtre vendas por `src=site_recomeco`, `s1` (página) e `s2`
-(posição do CTA). Os links usam parâmetros estáticos e não encaminham
+Na Kiwify, filtre vendas por `src=site_recomeco`, `s1` (página), `s2`
+(posição do CTA) e `s3=conversao_v2` (versão da oferta). Os links usam parâmetros estáticos e não encaminham
 informações do visitante, respostas do quiz ou valores das ferramentas.
-O checkout informa preço e pagamento. As vendas atribuídas por esses campos
+O checkout confirma o valor final e os meios de pagamento. As vendas atribuídas por esses campos
 não medem sozinhas CTR nem taxa de conversão do site. Antes de testar versões,
 defina o denominador e a janela de observação.
+
+Antes de mudar preço ou meios de pagamento, confira o [checkout](https://pay.kiwify.com.br/74LIJVA?region=br)
+no navegador. Atualize o valor à vista na abertura, no bloco `#oferta` e no FAQ da home
+na mesma publicação. Parcelamento com acréscimo não deve ser anunciado como preço à vista.
+No exercício, todas as rotas comerciais usam o mesmo código `quiz_resultado`.
+As escolhas são locais e a rota de apoio urgente não apresenta compra.

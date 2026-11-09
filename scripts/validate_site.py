@@ -79,8 +79,9 @@ def validate_public_pages() -> None:
             link = urlsplit(a["href"])
             assert (link.scheme, link.netloc, link.path, link.fragment) == ("https", "pay.kiwify.com.br", "/74LIJVA", ""), route
             query = parse_qs(link.query, strict_parsing=True)
-            assert set(query) == {"region", "src", "s1", "s2"} and all(len(value) == 1 for value in query.values()), route
+            assert set(query) == {"region", "src", "s1", "s2", "s3"} and all(len(value) == 1 for value in query.values()), route
             assert query["region"] == ["br"] and query["src"] == ["site_recomeco"], route
+            assert query["s3"] == ["conversao_v2"], route
             assert query["s2"] == [a["data-checkout"]] and a.get("referrerpolicy") == "no-referrer", route
             key = (query["s1"][0], query["s2"][0])
             assert key not in placements and all(re.fullmatch(r"[a-z0-9_-]+", value) for value in key), route
