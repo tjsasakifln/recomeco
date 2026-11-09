@@ -1,12 +1,12 @@
 # RECOMEÇO
 
 Código e operação do site do livro **RECOMEÇO**, de Kaoru Sasaki. O site público
-está em https://www.alphamercurymentory.com.br/ e oferece a lista de espera da
-mentoria online, ainda em preparação.
+está em https://www.alphamercurymentory.com.br/, com compra do livro digital,
+guias e caderno gratuitos e lista de espera da mentoria ainda em preparação.
 
 ## Estrutura
 
-- `site/`: HTML autossuficiente publicado, ativos de marca e licenças de fontes.
+- `site/`: home autossuficiente, guias públicos, página de erro, ativos e licenças.
 - `backend/`: serviço Python/SQLite da lista de espera, teste e documentação de
   operação privada.
 - `deploy/`: modelos Nginx, gerador de CSP e smoke público do servidor.
@@ -61,8 +61,8 @@ público. O favicon SVG ajusta as cores ao tema escuro mantendo transparência.
 ## Deploy automático do site
 
 Pushes na branch `main` e execuções manuais pelo GitHub Actions validam o HTML,
-reconstroem os ativos, executam os 10 testes do backend e os 15 testes do
-receptor antes de publicar. Pull requests executam a validação, mas não fazem
+reconstroem os ativos e testam o backend e o receptor antes de publicar.
+Pull requests executam a validação, mas não fazem
 deploy. A publicação automática é somente do frontend; o backend continua sob
 revisão e publicação controlada.
 
@@ -72,7 +72,7 @@ O ambiente `production` aceita somente `main`, usa uma execução por vez e rece
 fixada, nunca obtida por `ssh-keyscan` durante o workflow. A chave é restrita a
 um único comando no servidor, sem shell, SFTP ou encaminhamento.
 
-O workflow envia apenas os sete arquivos públicos e `release.json`. O receptor
+O workflow envia apenas os arquivos na lista explícita e `release.json`. O receptor
 instalado pelo administrador em `/usr/local/sbin/recomeco-ci-receive` é root,
 independente do checkout e não é atualizado automaticamente pelo repositório.
 Ele valida manifesto, limites, saúde local, readback HTTPS, cabeçalhos,
@@ -82,3 +82,4 @@ deploy automático, para não consumir o rate limit da lista; o backend é
 verificado por testes, health check e guardas HTTP.
 
 Detalhes de instalação e operação estão em [deploy/AUTOMATICO.md](deploy/AUTOMATICO.md).
+Consulte também [SEO e conversão](docs/seo.md) para verificar a cobertura no Google.

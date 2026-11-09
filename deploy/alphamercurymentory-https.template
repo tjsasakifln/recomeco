@@ -2,6 +2,7 @@ server {
     listen 80;
     listen [::]:80;
     server_name alphamercurymentory.com.br www.alphamercurymentory.com.br;
+    access_log off;
     location ^~ /.well-known/acme-challenge/ {
         root /var/www/certbot;
         default_type text/plain;
@@ -15,6 +16,7 @@ server {
     listen [::]:443 ssl;
     http2 on;
     server_name alphamercurymentory.com.br;
+    access_log off;
     ssl_certificate /etc/letsencrypt/live/alphamercurymentory.com.br/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/alphamercurymentory.com.br/privkey.pem;
     return 308 https://www.alphamercurymentory.com.br$request_uri;
@@ -32,7 +34,7 @@ server {
     autoindex off;
     client_max_body_size 8k;
     client_body_timeout 10s;
-    access_log /var/log/nginx/recomeco-access.log combined;
+    access_log off;
     error_log /var/log/nginx/recomeco-error.log warn;
 
     add_header X-Content-Type-Options nosniff always;
@@ -41,6 +43,16 @@ server {
     add_header Permissions-Policy 'camera=(), microphone=(), geolocation=()' always;
     add_header Strict-Transport-Security 'max-age=31536000' always;
     # CSP_HEADER
+
+    # Match only the original request, never the internal directory index lookup.
+    if ($request_uri ~ "^(/(?:guias/(?:organizar-dividas/|negociar-dividas/|acordo-cabe-no-orcamento/)?)?)index[.]html(?:[?]|$)") {
+        return 308 https://www.alphamercurymentory.com.br$1$is_args$args;
+    }
+    if ($request_uri ~ "^//+(?:[?]|$)") {
+        return 308 https://www.alphamercurymentory.com.br/$is_args$args;
+    }
+    error_page 404 /404.html;
+    location = /404.html { internal; }
 
     location = /api/waitlist {
         access_log off;

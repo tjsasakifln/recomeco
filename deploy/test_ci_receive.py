@@ -16,6 +16,8 @@ from unittest import mock
 
 from deploy.ci_receive import (
     ARCHIVE_FILES,
+    GUIDE_FILES,
+    LEGACY_PUBLIC_FILES,
     MAX_FILE,
     PUBLIC_FILES,
     Bundle,
@@ -32,8 +34,8 @@ def digest(value: bytes) -> str:
     return hashlib.sha256(value).hexdigest()
 
 
-def public_files(label: str = "new") -> dict[str, bytes]:
-    return {
+def public_files(label: str = "new", *, legacy: bool = False) -> dict[str, bytes]:
+    files = {
         "index.html": f"<!doctype html><script>let a='{label}'</script><script>let b=2</script><script>let c=3</script>".encode(),
         "robots.txt": b"User-agent: *\nAllow: /\n",
         "sitemap.xml": b"<urlset></urlset>\n",
@@ -42,15 +44,19 @@ def public_files(label: str = "new") -> dict[str, bytes]:
         "favicon.ico": b"ico",
         "apple-touch-icon.png": b"png",
     }
+    if not legacy:
+        files.update({name: f"<h1>{name}</h1>".encode() for name in GUIDE_FILES})
+        files.update({"404.html": b"<h1>Not found</h1>", "guias.css": b"body{}", "social-recomeco.jpg": b"jpg"})
+    return files
 
 
-def make_bundle(label: str = "new") -> Bundle:
-    files = public_files(label)
-    return Bundle(files, "a" * 40, "12345", "1", {name: digest(value) for name, value in files.items()})
+def make_bundle(label: str = "new", *, legacy: bool = False, attempt: str = "1") -> Bundle:
+    files = public_files(label, legacy=legacy)
+    return Bundle(files, "a" * 40, "12345", attempt, {name: digest(value) for name, value in files.items()})
 
 
-def tar_payload(*, extra=None, omit=None, duplicate=None, link=None, special_type=None, pax=False, override=None) -> bytes:
-    files = public_files()
+def tar_payload(*, extra=None, omit=None, duplicate=None, link=None, special_type=None, pax=False, override=None, legacy=False) -> bytes:
+    files = public_files(legacy=legacy)
     metadata = {
         "commit": "a" * 40,
         "runId": 12345,
@@ -112,6 +118,22 @@ class BundleTests(unittest.TestCase):
         bundle = read_bundle(io.BytesIO(tar_payload()))
         self.assertEqual(bundle.release_name, f"ci-{'a' * 40}-12345-1")
         self.assertEqual(set(bundle.files), set(PUBLIC_FILES))
+
+    def test_legacy_layout_remains_accepted(self):
+        bundle = read_bundle(io.BytesIO(tar_payload(legacy=True)))
+        self.assertEqual(set(bundle.files), set(LEGACY_PUBLIC_FILES))
+
+    def test_only_the_exact_new_nested_paths_are_accepted(self):
+        for payload in (
+            tar_payload(omit=GUIDE_FILES[2]),
+            tar_payload(extra="guias/outro/index.html"),
+            tar_payload(extra="guias/../index.html"),
+            tar_payload(extra="guias//index.html"),
+            tar_payload(extra="guias\\index.html"),
+            tar_payload(omit=GUIDE_FILES[0], link=GUIDE_FILES[0]),
+        ):
+            with self.assertRaises(DeploymentError):
+                read_bundle(io.BytesIO(payload))
 
     def test_malformed_and_missing_archives_are_rejected(self):
         for payload in (b"not a tar", tar_payload(omit="favicon.ico")):
@@ -206,7 +228,7 @@ class Harness:
         releases.mkdir()
         self.old = releases / "old"
         self.old.mkdir()
-        for name, content in public_files("old").items():
+        for name, content in public_files("old", legacy=True).items():
             (self.old / name).write_bytes(content)
         current = root / "current"
         current.symlink_to(self.old)
@@ -242,22 +264,29 @@ class Harness:
             "https://alphamercurymentory.com.br/",
         ):
             return Response(308, {"Location": "https://www.alphamercurymentory.com.br/"}, b"")
-        name = "index.html" if url.endswith("/") else url.rsplit("/", 1)[-1]
+        base = "https://www.alphamercurymentory.com.br/"
+        path = url.removeprefix(base)
+        if path.endswith("index.html?ref=readback"):
+            canonical = base + path.replace("index.html?", "?")
+            return Response(308, {"Location": canonical}, b"")
+        missing = path == "__recomeco_404_probe__"
+        name = "404.html" if missing else path + "index.html" if path.endswith("/") or not path else path
         active = self.paths.current.resolve()
         body_data = (active / name).read_bytes()
         if self.fail_public == name and active.name.startswith("ci-"):
             body_data += b"corrupt"
         response_headers = {}
-        if name == "index.html":
+        if name.endswith(".html"):
             response_headers = {
                 "Content-Security-Policy": (
-                    "default-src 'none'" if self.wrong_csp else Deployer._content_security_policy(body_data)
+                    "default-src 'none'" if self.wrong_csp else Deployer._content_security_policy((active / "index.html").read_bytes())
                 ),
                 "Strict-Transport-Security": "max-age=1",
                 "X-Content-Type-Options": "nosniff",
                 "Referrer-Policy": "strict-origin",
+                "Content-Type": "text/html",
             }
-        return Response(200, response_headers, body_data)
+        return Response(404 if missing else 200, response_headers, body_data)
 
 
 def lock_worker(paths: Paths, entered, release) -> None:
@@ -309,6 +338,15 @@ class DeploymentTests(unittest.TestCase):
         self.assertEqual(second["status"], "unchanged")
         self.assertEqual(self.h.paths.current.resolve(), active)
 
+    def test_legacy_new_and_legacy_transitions(self):
+        deployer = Deployer(self.h.paths, FakeRunner(), self.h.http)
+        deployer.deploy(make_bundle("legacy", legacy=True, attempt="2"))
+        deployer.deploy(make_bundle())
+        active = self.h.paths.current.resolve()
+        self.assertEqual((active / GUIDE_FILES[2]).read_bytes(), public_files()[GUIDE_FILES[2]])
+        deployer.deploy(make_bundle("legacy restored", legacy=True, attempt="3"))
+        self.assertFalse((self.h.paths.current.resolve() / "guias").exists())
+
     def test_nginx_validation_failure_restores_config_before_switch(self):
         # Calls: preflight nginx, two service checks, then candidate nginx test.
         runner = FakeRunner(fail_call=4)
@@ -319,7 +357,7 @@ class DeploymentTests(unittest.TestCase):
         self.assertEqual(self.h.paths.site_config.read_bytes(), b"old config")
 
     def test_post_switch_readback_failure_rolls_back(self):
-        self.h.fail_public = "favicon.svg"
+        self.h.fail_public = GUIDE_FILES[2]
         runner = FakeRunner()
         deployer = Deployer(self.h.paths, runner, self.h.http)
         with self.assertRaises(DeploymentError):

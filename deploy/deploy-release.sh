@@ -12,8 +12,11 @@ releases="$site_root/releases"
 current="$site_root/current"
 release="$releases/$release_name"
 site_config=/etc/nginx/sites-available/alphamercurymentory.com.br
-public_files='index.html robots.txt sitemap.xml logo-plantinha.svg favicon.svg favicon.ico apple-touch-icon.png'
+public_files='index.html robots.txt sitemap.xml logo-plantinha.svg favicon.svg favicon.ico apple-touch-icon.png 404.html guias.css social-recomeco.jpg guias/index.html guias/organizar-dividas/index.html guias/negociar-dividas/index.html guias/acordo-cabe-no-orcamento/index.html'
 required="$public_files alphamercurymentory-https.conf public.sha256 index.sha256"
+
+exec 9>> /run/lock/recomeco-deploy.lock
+flock -x 9
 
 [ -d "$staging" ] || { printf '%s\n' 'Staging directory does not exist.' >&2; exit 2; }
 for file in $required; do [ -f "$staging/$file" ] || { printf 'Missing staged file: %s\n' "$file" >&2; exit 2; }; done
@@ -64,8 +67,8 @@ fail_after_switch() {
 }
 
 mkdir -p "$release"
-for file in index.html robots.txt sitemap.xml logo-plantinha.svg favicon.svg favicon.ico apple-touch-icon.png; do
-  install -m 644 "$staging/$file" "$release/$file"
+for file in $public_files; do
+  install -D -m 644 "$staging/$file" "$release/$file"
 done
 install -m 644 "$staging/alphamercurymentory-https.conf" "$site_config"
 if ! nginx -t; then
@@ -82,7 +85,14 @@ fi
 readback_dir="$staging/public-readback"
 mkdir "$readback_dir"
 for file in $public_files; do
-  if ! curl --max-time 20 -fsS "https://www.alphamercurymentory.com.br/$file" -o "$readback_dir/$file"; then
+  path=$file
+  expected_status=200
+  case "$file" in
+    index.html|*/index.html) path=${file%index.html} ;;
+    404.html) path=__recomeco_404_probe__; expected_status=404 ;;
+  esac
+  mkdir -p "$(dirname -- "$readback_dir/$file")"
+  if ! status=$(curl --max-time 20 -sS "https://www.alphamercurymentory.com.br/$path" -o "$readback_dir/$file" -w '%{http_code}') || [ "$status" != "$expected_status" ]; then
     fail_after_switch "Public readback failed for $file."
   fi
 done

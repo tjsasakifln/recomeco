@@ -13,7 +13,7 @@ no ambiente `production`. `workflow_dispatch` permite repetir uma publicação a
 partir de `main`. A concorrência é serializada, portanto dois deploys não trocam
 o release ao mesmo tempo.
 
-O pacote enviado por SSH contém somente sete arquivos públicos e um manifesto:
+O pacote enviado por SSH contém somente os arquivos abaixo e um manifesto:
 
 * `index.html`
 * `robots.txt`
@@ -22,6 +22,13 @@ O pacote enviado por SSH contém somente sete arquivos públicos e um manifesto:
 * `favicon.svg`
 * `favicon.ico`
 * `apple-touch-icon.png`
+* `guias/index.html`
+* `guias/organizar-dividas/index.html`
+* `guias/negociar-dividas/index.html`
+* `guias/acordo-cabe-no-orcamento/index.html`
+* `404.html`
+* `guias.css`
+* `social-recomeco.jpg`
 * `release.json`
 
 O receptor root é instalado fora do checkout em
@@ -49,7 +56,10 @@ servidor durante a execução.
 
 Antes da troca, o receptor valida a identidade da execução, os hashes, limites
 do pacote, o link `current`, Nginx, o serviço da lista e o health check local.
-Depois da troca atômica, recarrega Nginx e relê os sete arquivos por HTTPS.
+Depois da troca atômica, recarrega Nginx e relê todos os arquivos do manifesto
+por HTTPS. Os guias são lidos pelas URLs canônicas, os aliases `index.html`
+são conferidos e a página de erro é verificada por uma rota inexistente com
+status HTTP 404.
 Também verifica os três hashes de script exatos da CSP, HSTS, cabeçalhos, os três
 redirecionamentos canônicos, a guarda de método e a rejeição de origem inválida.
 
@@ -71,3 +81,9 @@ confiáveis da instalação do servidor. Mudanças nesses componentes exigem rev
 manual e reinstalação controlada. Mudanças no backend não entram no deploy
 automático. Mudanças na lista de arquivos públicos ou no rollback também exigem
 revisão operacional.
+
+Ao ampliar a lista, instale primeiro o receptor e o template revisados no VPS
+com cópia da versão anterior, sob o mesmo lock de publicação. Só depois envie
+o commit do site. Para transição ou rollback, o receptor reconhece o conjunto
+completo anterior de sete arquivos. Um pacote parcial ou com caminhos a mais
+é rejeitado, inclusive sob `guias/`.

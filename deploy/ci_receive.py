@@ -33,7 +33,7 @@ except ImportError:  # pragma: no cover - exercised on Windows only
     fcntl = None
 
 
-PUBLIC_FILES = (
+LEGACY_PUBLIC_FILES = (
     "index.html",
     "robots.txt",
     "sitemap.xml",
@@ -42,7 +42,15 @@ PUBLIC_FILES = (
     "favicon.ico",
     "apple-touch-icon.png",
 )
+GUIDE_FILES = (
+    "guias/index.html",
+    "guias/organizar-dividas/index.html",
+    "guias/negociar-dividas/index.html",
+    "guias/acordo-cabe-no-orcamento/index.html",
+)
+PUBLIC_FILES = (*LEGACY_PUBLIC_FILES, *GUIDE_FILES, "404.html", "guias.css", "social-recomeco.jpg")
 ARCHIVE_FILES = frozenset((*PUBLIC_FILES, "release.json"))
+ARCHIVE_LAYOUTS = (frozenset((*LEGACY_PUBLIC_FILES, "release.json")), ARCHIVE_FILES)
 MAX_ARCHIVE = 6 * 1024 * 1024
 MAX_TOTAL = 6 * 1024 * 1024
 MAX_FILE = {
@@ -53,6 +61,10 @@ MAX_FILE = {
     "favicon.svg": 128 * 1024,
     "favicon.ico": 512 * 1024,
     "apple-touch-icon.png": 1024 * 1024,
+    **{name: 64 * 1024 for name in GUIDE_FILES},
+    "404.html": 32 * 1024,
+    "guias.css": 64 * 1024,
+    "social-recomeco.jpg": 512 * 1024,
     "release.json": 32 * 1024,
 }
 COMMIT_RE = re.compile(r"[0-9a-f]{40}\Z")
@@ -120,7 +132,8 @@ def _scan_ustar(raw: bytes) -> None:
             name = name_bytes.decode("ascii")
         except UnicodeDecodeError as exc:
             raise DeploymentError("archive filename is not ASCII") from exc
-        if name not in ARCHIVE_FILES or "/" in name or "\\" in name:
+        # This is an exact allowlist, including each literal nested path.
+        if name not in ARCHIVE_FILES:
             raise DeploymentError("archive contains an unexpected path")
         if name in names:
             raise DeploymentError("archive contains a duplicate file")
@@ -143,7 +156,7 @@ def _scan_ustar(raw: bytes) -> None:
         offset = padded_end
     if not ended:
         raise DeploymentError("archive is missing its end marker")
-    if names != ARCHIVE_FILES:
+    if frozenset(names) not in ARCHIVE_LAYOUTS:
         raise DeploymentError("archive is missing required files")
 
 
@@ -173,7 +186,7 @@ def read_bundle(stream: BinaryIO) -> Bundle:
                 raise DeploymentError("global PAX headers are not allowed")
             for member in archive:
                 name = member.name
-                if name not in ARCHIVE_FILES or "/" in name or "\\" in name:
+                if name not in ARCHIVE_FILES:
                     raise DeploymentError("archive contains an unexpected path")
                 if name in files:
                     raise DeploymentError("archive contains a duplicate file")
@@ -193,7 +206,7 @@ def read_bundle(stream: BinaryIO) -> Bundle:
                 files[name] = content
     except (tarfile.TarError, EOFError, OSError) as exc:
         raise DeploymentError("invalid tar archive") from exc
-    if set(files) != ARCHIVE_FILES:
+    if frozenset(files) not in ARCHIVE_LAYOUTS:
         raise DeploymentError("archive is missing required files")
     try:
         metadata = json.loads(files.pop("release.json"), object_pairs_hook=_unique_object)
@@ -209,9 +222,9 @@ def read_bundle(stream: BinaryIO) -> Bundle:
         raise DeploymentError("runId must be a positive integer")
     if isinstance(attempt, bool) or not isinstance(attempt, int) or not 0 < attempt < 10**20:
         raise DeploymentError("runAttempt must be a positive integer")
-    if not isinstance(manifest, dict) or set(manifest) != set(PUBLIC_FILES):
+    if not isinstance(manifest, dict) or set(manifest) != set(files):
         raise DeploymentError("manifest must contain exactly the public files")
-    for name in PUBLIC_FILES:
+    for name in files:
         digest = manifest[name]
         if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
             raise DeploymentError("manifest contains an invalid SHA-256")
@@ -349,18 +362,31 @@ class Deployer:
             raise
 
     def _public_readback(self, manifest: Mapping[str, str], expected_csp: str) -> None:
-        for name in PUBLIC_FILES:
-            url = self.base_url + ("/" if name == "index.html" else "/" + name)
+        for name, digest in manifest.items():
+            path = "/" + name.removesuffix("index.html") if name == "index.html" or name in GUIDE_FILES else "/" + name
+            status = 200
+            if name == "404.html":
+                path, status = "/__recomeco_404_probe__", 404
+            url = self.base_url + path
             response = self._request(url)
-            if response.status != 200 or sha256(response.body) != manifest[name]:
+            if response.status != status or sha256(response.body) != digest:
                 raise DeploymentError(f"public readback failed for {name}")
-            if name == "index.html":
+            if name.endswith(".html"):
                 lowered = {key.lower(): value for key, value in response.headers.items()}
                 for required in ("content-security-policy", "strict-transport-security", "x-content-type-options", "referrer-policy"):
                     if not lowered.get(required):
                         raise DeploymentError(f"missing public header: {required}")
                 if lowered["content-security-policy"].strip() != expected_csp:
                     raise DeploymentError("published CSP does not match the HTML")
+                if lowered.get("content-type", "").split(";", 1)[0].strip().lower() != "text/html":
+                    raise DeploymentError(f"unexpected public content type for {name}")
+        if "404.html" in manifest:
+            for name in ("index.html", *GUIDE_FILES):
+                alias = self._request(f"{self.base_url}/{name}?ref=readback")
+                expected = f"{self.base_url}/{name.removesuffix('index.html')}?ref=readback"
+                location = next((value for key, value in alias.headers.items() if key.lower() == "location"), "")
+                if alias.status != 308 or location != expected:
+                    raise DeploymentError(f"canonical HTML redirect failed for {name}")
         redirects = (
             "http://alphamercurymentory.com.br/",
             "http://www.alphamercurymentory.com.br/",
@@ -475,14 +501,17 @@ class Deployer:
         mutated = False
         try:
             os.chmod(staging, 0o700)
-            for name in PUBLIC_FILES:
+            for name, content in bundle.files.items():
                 target = staging / name
-                target.write_bytes(bundle.files[name])
+                target.parent.mkdir(mode=0o755, parents=True, exist_ok=True)
+                target.write_bytes(content)
                 target.chmod(0o644)
             release.mkdir(mode=0o755)
-            for name in PUBLIC_FILES:
-                shutil.copyfile(staging / name, release / name)
-                (release / name).chmod(0o644)
+            for name in bundle.files:
+                target = release / name
+                target.parent.mkdir(mode=0o755, parents=True, exist_ok=True)
+                shutil.copyfile(staging / name, target)
+                target.chmod(0o644)
             self._write_atomic(manifest_record, canonical, 0o600)
             if p.current.resolve(strict=True) != previous or p.site_config.read_bytes() != previous_config:
                 raise DeploymentError("live deployment state changed concurrently")

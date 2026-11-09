@@ -8,15 +8,11 @@ import re
 import sys
 import tarfile
 from pathlib import Path
+from ci_receive import PUBLIC_FILES
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = {
-    "index.html": ROOT / "site/index.html",
-    "robots.txt": ROOT / "site/robots.txt",
-    "sitemap.xml": ROOT / "site/sitemap.xml",
-    **{name: ROOT / "site/assets" / name for name in
-       ("logo-plantinha.svg", "favicon.svg", "favicon.ico", "apple-touch-icon.png")},
-}
+ASSETS = {"logo-plantinha.svg", "favicon.svg", "favicon.ico", "apple-touch-icon.png", "guias.css", "social-recomeco.jpg"}
+FILES = {name: ROOT / "site" / ("assets/" + name if name in ASSETS else name) for name in PUBLIC_FILES}
 
 def main():
     commit = os.environ["GITHUB_SHA"]

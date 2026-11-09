@@ -1,0 +1,53 @@
+# SEO e conversão do RECOMEÇO
+
+O domínio canônico é `https://www.alphamercurymentory.com.br/`. A home responde
+à busca pelo livro e pelo autor. Os guias tratam necessidades diferentes:
+
+| URL | Intenção do leitor | Próxima ação |
+| --- | --- | --- |
+| `/` | Encontrar o livro e avaliar o método | Comprar a edição digital, ler a amostra ou abrir o caderno |
+| `/guias/` | Encontrar um primeiro passo gratuito | Escolher um guia para a situação atual |
+| `/guias/organizar-dividas/` | Pôr contas atrasadas em ordem | Montar o inventário, depois seguir com o livro |
+| `/guias/negociar-dividas/` | Preparar a conversa com o credor | Aplicar o roteiro, depois consultar o método completo |
+| `/guias/acordo-cabe-no-orcamento/` | Avaliar uma oferta recebida | Comparar entrada, parcelas e total antes de decidir |
+
+O sitemap contém essas cinco URLs. A página personalizada de erro retorna
+HTTP 404, tem `noindex` e fica fora do sitemap. O quiz, o caderno e a lista de
+espera são partes da home, não URLs canônicas separadas. Os guias são HTML
+estático com referências às fontes e não pedem cadastro.
+
+## Verificar a publicação e o índice
+
+1. Confirme o resultado do workflow e o readback do manifesto. O
+   `scripts/validate_site.py` confere links, CTAs, canonicals e sitemap antes
+   da publicação. Em produção, confira HTTP 200, meta robots e cabeçalho
+   `X-Robots-Tag` das cinco URLs, além de robots.txt e sitemap.xml.
+2. No [Search Console](https://search.google.com/search-console), use a
+   propriedade do prefixo HTTPS com `www` ou a propriedade verificada do
+   domínio. Envie `sitemap.xml` e confirme a leitura. A meta tag de verificação
+   da home é pública e deve permanecer para manter a verificação.
+3. Na Inspeção de URL, registre para cada canonical o estado no índice, a
+   canonical escolhida pelo Google e o último rastreamento, se disponíveis.
+   O teste ao vivo confirma elegibilidade naquele momento. Um pedido de
+   indexação coloca a URL na fila. Nenhum dos dois comprova que entrou no índice.
+   Use também o relatório de páginas filtrado pelo sitemap. Para exclusões,
+   registre o motivo e confronte a publicação antes de pedir novo rastreamento.
+
+Referências: [requisitos do Google](https://developers.google.com/search/docs/essentials/technical),
+[sitemaps](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
+e [Inspeção de URL](https://support.google.com/webmasters/answer/9012289).
+
+## Medir e melhorar
+
+Compare impressões, cliques e CTR por página e consulta no Search Console
+quando houver dados. Priorize primeiro guias descobertos mas excluídos e, depois,
+páginas com impressões suficientes e poucos cliques para a intenção observada.
+Atualize exemplos e fontes com base nas dúvidas reais; não publique variações
+redundantes do mesmo artigo para aumentar o número de páginas.
+
+Na Kiwify, filtre vendas por `src=site_recomeco`, `s1` (página) e `s2`
+(posição do CTA). Os links usam parâmetros estáticos e não encaminham
+informações do visitante, respostas do quiz ou valores das ferramentas.
+O checkout informa preço e pagamento. As vendas atribuídas por esses campos
+não medem sozinhas CTR nem taxa de conversão do site. Antes de testar versões,
+defina o denominador e a janela de observação.
