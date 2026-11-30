@@ -42,6 +42,12 @@ server {
     add_header Referrer-Policy strict-origin-when-cross-origin always;
     add_header Permissions-Policy 'camera=(), microphone=(), geolocation=()' always;
     add_header Strict-Transport-Security 'max-age=31536000' always;
+
+    # Compress text assets; HTML is already compressed by the global gzip on.
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 512;
+    gzip_types text/css image/svg+xml application/xml text/plain application/json;
     # CSP_HEADER
 
     # Match only the original request, never the internal directory index lookup.
@@ -73,5 +79,11 @@ server {
     location = /healthz { return 404; }
     location /api/ { return 404; }
     location ~ /\. { deny all; }
+    # Browser cache for static assets. expires does not use add_header, so the
+    # security headers above are still inherited here.
+    location ~* \.(?:css|svg|ico|png|jpg)$ {
+        expires 7d;
+        try_files $uri =404;
+    }
     location / { try_files $uri $uri/ =404; }
 }

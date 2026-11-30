@@ -13,8 +13,8 @@ Legenda: ✅ corrigido nesta publicação · ⚠️ precisa de ação fora do re
 | # | Fator | Situação |
 | --- | --- | --- |
 | 1.1 | A home tinha 524 KB (262 KB comprimidos). Quase 200 KB eram a capa em base64 com 800×1200 px, exibida no máximo com 390 px de largura. Em 3G pré-pago, isso custava vários segundos e consumia o pacote de dados da visitante. | ✅ Capa recomprimida para 640×960 (53 KB). Home caiu para ~396 KB e a transferência comprimida caiu cerca de 130 KB. |
-| 1.2 | `guias.css` (63 KB, carregado por todas as páginas e com bloqueio de renderização) é servido **sem gzip**. O Nginx só comprime `text/html`. | ⚠️ Adicionar `gzip_types text/css image/svg+xml application/xml;` ao template confiável `/etc/recomeco-deploy/nginx.template` (instalação manual como root). |
-| 1.3 | Nenhum ativo tem `Cache-Control`/`expires`: CSS, fontes e imagens são revalidados a cada visita. | ⚠️ Mesmo template: `expires 30d` para `guias.css`, SVG, ICO, PNG e JPG (o CSS já tem `?v=`). |
+| 1.2 | `guias.css` (63 KB, carregado por todas as páginas e com bloqueio de renderização) é servido **sem gzip**. O Nginx só comprime `text/html`. | ✅ `gzip_types` no bloco do site, no template confiável e na config ativa. `guias.css` caiu de 63 KB para 41 KB transferidos. |
+| 1.3 | Nenhum ativo tem `Cache-Control`/`expires`: CSS, fontes e imagens são revalidados a cada visita. | ✅ `expires 7d` para CSS, SVG, ICO, PNG e JPG. O `expires` não usa `add_header`, então os cabeçalhos de segurança continuam valendo. |
 | 1.4 | Home com 84 KB de CSS e 150 KB de JS inline, quase tudo do caderno, que fica fechado. | ⚠️ Separar o caderno em página própria exige mudar a lista de arquivos do receptor. Fica para uma rodada com revisão operacional. |
 
 ## 2. Linguagem e mensagem (afeta a conversão)
@@ -75,4 +75,4 @@ Legenda: ✅ corrigido nesta publicação · ⚠️ precisa de ação fora do re
 
 1. No Search Console, reenviar o sitemap e pedir inspeção da home e de `/guias/negociar-dividas/`.
 2. Na Kiwify, ajustar os itens 3.4 a 3.6.
-3. No servidor, aplicar 1.2 e 1.3 no template confiável, com revisão.
+3. Itens 1.2 e 1.3 aplicados em 29/11/2026. Os backups com sufixo `.bak-20261129-231442` estão em `/etc/recomeco-deploy/` (template) e em `/root/` (config ativa).

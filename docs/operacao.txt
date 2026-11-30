@@ -3,7 +3,7 @@ Atualizado em 25/10/2026. Horário de referência: America/Sao_Paulo.
 
 ESTADO VERIFICADO
 Site: https://www.alphamercurymentory.com.br/
-Repositório privado: https://github.com/tjsasakifln/recomeco
+Repositório público: https://github.com/tjsasakifln/recomeco
 Release ativo: /var/www/recomeco/releases/20261025-editorial-v6
 HTML: 899947 bytes. SHA-256: f8be3e4cf8108e14c4afec06ce5f2739b91a0f0df8481873736075b90b2abee6
 HTTPS e teste público de cadastro confirmados. Fixtures removidas.
@@ -17,7 +17,7 @@ ativo na conferência. HTTP e raiz HTTPS redirecionam 308 ao www HTTPS.
 A 159.195.18.88 e www CNAME raiz; DNS mantido no Registro.br.
 
 FONTE CANÔNICA
-Repositório privado recomeco: site/ contém o HTML autossuficiente, marca e
+Repositório recomeco (público desde 29/11/2026): site/ contém o HTML autossuficiente, marca e
 licenças; backend/ contém aplicação, consentimento e testes; deploy/ contém
 configuração, preparação de releases e readback com rollback; scripts/ contém
 validação e incorporação dos ativos. docs/ registra esta revisão.
