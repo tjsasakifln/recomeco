@@ -239,7 +239,9 @@ a { color: inherit; text-underline-offset: .19em; }
 .copy h2 { margin: 0 0 var(--space-2); font-size: var(--title-card); line-height: 1.16; }
 .copy h3 { margin: var(--space-2) 0 var(--space-1); font: var(--weight-strong) 1rem/1.4 var(--sans); }
 .copy p { margin: 0 0 var(--space-3); }
-.copy ul { padding-inline-start: 1.2em; }
+.copy :is(ul, ol) { margin: 0 0 var(--space-3); padding-inline-start: 1.2em; }
+.copy li + li { margin-top: var(--space-1); }
+.copy li::marker { color: var(--forest); }
 .guide-example, .lesson-takeaway { margin: var(--space-3) 0; padding: var(--space-3) var(--space-4); border-inline-start: 3px solid var(--gold); background: var(--paper-deep); }
 .guide-example p:last-child, .lesson-takeaway p:last-child { margin-bottom: 0; }
 .guide-table-scroll { overflow-x: auto; margin-block: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-control); }
