@@ -189,10 +189,15 @@ async function main(){
         await page.waitForURL('**/#ferramenta-acordos');
         await assertFocus('tool-heading-agreements');
         await state(page,'/');await page.evaluate(()=>localStorage.clear());await state(page,'/');
-        await page.locator('.tools-promo-card').press('Enter');
-        await page.waitForURL('**/#ferramenta-orcamento');
-        await page.waitForFunction(()=>{const bar=[document.querySelector('#toolSwitcher'),document.querySelector('.tool-select-field')].find(el=>el.offsetParent!==null);const top=document.querySelector('#topo').getBoundingClientRect().bottom;const box=bar.getBoundingClientRect();return document.querySelector('#caderno').open && document.querySelector('#toolSelect').value==='budget' && box.top>=top && box.top<innerHeight/2;});
-        return 'rotas diretas, exercício → acordos e cartão da home → orçamento';
+        const promoLanded = tool => page.waitForFunction(tool=>{const bar=[document.querySelector('#toolSwitcher'),document.querySelector('.tool-select-field')].find(el=>el.offsetParent!==null);const top=document.querySelector('#topo').getBoundingClientRect().bottom;const box=bar.getBoundingClientRect();return document.querySelector('#caderno').open && document.querySelector('#toolSelect').value===tool && box.top>=top && box.top<innerHeight/2;},tool);
+        await page.locator('.tools-promo-art').click({force:true});
+        await page.waitForURL('**/#ferramenta-orcamento');await promoLanded('budget');
+        for(const [hash,tool] of workbookRoutes){
+          await state(page,'/');
+          await page.locator(`.tools-promo-list a[href="#ferramenta-${hash}"]`).click();
+          await page.waitForURL(`**/#ferramenta-${hash}`);await promoLanded(tool);
+        }
+        return 'rotas diretas, exercício → acordos, cartão da home → orçamento e cada ferramenta do cartão → sua aba';
       });
       await check('disclosure','Capítulos, FAQ e aviso de privacidade funcionam pelo teclado',async()=>{
         await state(page,'/#livro');
