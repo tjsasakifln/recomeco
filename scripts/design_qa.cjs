@@ -188,7 +188,11 @@ async function main(){
         await page.locator('#lessonFree').press('Enter');
         await page.waitForURL('**/#ferramenta-acordos');
         await assertFocus('tool-heading-agreements');
-        return 'rotas diretas e exercício → acordos';
+        await state(page,'/');await page.evaluate(()=>localStorage.clear());await state(page,'/');
+        await page.locator('.tools-promo-card').press('Enter');
+        await page.waitForURL('**/#ferramenta-orcamento');
+        await page.waitForFunction(()=>{const bar=[document.querySelector('#toolSwitcher'),document.querySelector('.tool-select-field')].find(el=>el.offsetParent!==null);const top=document.querySelector('#topo').getBoundingClientRect().bottom;const box=bar.getBoundingClientRect();return document.querySelector('#caderno').open && document.querySelector('#toolSelect').value==='budget' && box.top>=top && box.top<innerHeight/2;});
+        return 'rotas diretas, exercício → acordos e cartão da home → orçamento';
       });
       await check('disclosure','Capítulos, FAQ e aviso de privacidade funcionam pelo teclado',async()=>{
         await state(page,'/#livro');
