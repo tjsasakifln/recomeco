@@ -51,12 +51,21 @@ GUIDE_FILES = (
 PUBLIC_FILES = (*LEGACY_PUBLIC_FILES, *GUIDE_FILES, "404.html", "guias.css", "social-recomeco.jpg")
 ARCHIVE_FILES = frozenset((*PUBLIC_FILES, "release.json"))
 ARCHIVE_LAYOUTS = (frozenset((*LEGACY_PUBLIC_FILES, "release.json")), ARCHIVE_FILES)
-MAX_ARCHIVE = 6 * 1024 * 1024
-MAX_TOTAL = 6 * 1024 * 1024
+# Extra static pages beyond the fixed set: one section and, optionally, one
+# lowercase slug, always ending in index.html. The pattern is anchored and has
+# no dots, double slashes or backslashes, so it cannot escape the release.
+# The slug length keeps every name inside the 100-byte USTAR name field.
+PAGE_SECTIONS = ("guias", "autor", "sobre")
+PAGE_RE = re.compile(r"(?:" + "|".join(PAGE_SECTIONS) + r")/(?:[a-z0-9]+(?:-[a-z0-9]+)*/)?index\.html\Z")
+MAX_SLUG = 80
+MAX_PAGES = 300
+MAX_PAGE_SIZE = 128 * 1024
+MAX_ARCHIVE = 12 * 1024 * 1024
+MAX_TOTAL = 12 * 1024 * 1024
 MAX_FILE = {
     "index.html": 2 * 1024 * 1024,
     "robots.txt": 32 * 1024,
-    "sitemap.xml": 32 * 1024,
+    "sitemap.xml": 64 * 1024,
     "logo-plantinha.svg": 128 * 1024,
     "favicon.svg": 128 * 1024,
     "favicon.ico": 512 * 1024,
@@ -65,8 +74,36 @@ MAX_FILE = {
     "404.html": 32 * 1024,
     "guias.css": 64 * 1024,
     "social-recomeco.jpg": 512 * 1024,
-    "release.json": 32 * 1024,
+    "release.json": 64 * 1024,
 }
+
+
+def is_page(name: str) -> bool:
+    """True for a fixed guide or an extra page accepted by pattern."""
+    if name in GUIDE_FILES:
+        return True
+    if not PAGE_RE.fullmatch(name):
+        return False
+    parts = name.split("/")
+    return len(parts) == 2 or len(parts[1]) <= MAX_SLUG
+
+
+def is_allowed(name: str) -> bool:
+    return name in ARCHIVE_FILES or is_page(name)
+
+
+def max_size(name: str) -> int:
+    return MAX_FILE.get(name, MAX_PAGE_SIZE)
+
+
+def valid_layout(names: frozenset[str]) -> bool:
+    """The legacy layout, or every fixed file plus at most MAX_PAGES extra pages."""
+    if names == ARCHIVE_LAYOUTS[0]:
+        return True
+    extra = names - ARCHIVE_FILES
+    return ARCHIVE_FILES <= names and len(extra) <= MAX_PAGES and all(is_page(name) for name in extra)
+
+
 COMMIT_RE = re.compile(r"[0-9a-f]{40}\Z")
 SCRIPT_RE = re.compile(r"<script\b([^>]*)>(.*?)</script>", re.I | re.S)
 
@@ -133,18 +170,18 @@ def _scan_ustar(raw: bytes) -> None:
         except UnicodeDecodeError as exc:
             raise DeploymentError("archive filename is not ASCII") from exc
         # This is an exact allowlist, including each literal nested path.
-        if name not in ARCHIVE_FILES:
+        if not is_allowed(name):
             raise DeploymentError("archive contains an unexpected path")
         if name in names:
             raise DeploymentError("archive contains a duplicate file")
         if header[156:157] not in (b"0", b"\0"):
             raise DeploymentError("archive contains a non-regular file")
         size = _tar_octal(header[124:136], "size")
-        if size > MAX_FILE[name]:
+        if size > max_size(name):
             raise DeploymentError(f"{name} exceeds its size limit")
         total += size
         if total > MAX_TOTAL:
-            raise DeploymentError("unpacked payload exceeds 6 MiB")
+            raise DeploymentError("unpacked payload exceeds 12 MiB")
         data_start = offset + block
         data_end = data_start + size
         padded_end = data_start + ((size + block - 1) // block) * block
@@ -156,7 +193,7 @@ def _scan_ustar(raw: bytes) -> None:
         offset = padded_end
     if not ended:
         raise DeploymentError("archive is missing its end marker")
-    if frozenset(names) not in ARCHIVE_LAYOUTS:
+    if not valid_layout(frozenset(names)):
         raise DeploymentError("archive is missing required files")
 
 
@@ -176,7 +213,7 @@ class Bundle:
 def read_bundle(stream: BinaryIO) -> Bundle:
     raw = stream.read(MAX_ARCHIVE + 1)
     if len(raw) > MAX_ARCHIVE:
-        raise DeploymentError("archive exceeds 6 MiB")
+        raise DeploymentError("archive exceeds 12 MiB")
     _scan_ustar(raw)
     files: dict[str, bytes] = {}
     total = 0
@@ -186,17 +223,17 @@ def read_bundle(stream: BinaryIO) -> Bundle:
                 raise DeploymentError("global PAX headers are not allowed")
             for member in archive:
                 name = member.name
-                if name not in ARCHIVE_FILES:
+                if not is_allowed(name):
                     raise DeploymentError("archive contains an unexpected path")
                 if name in files:
                     raise DeploymentError("archive contains a duplicate file")
                 if not member.isreg() or member.issym() or member.islnk() or member.pax_headers:
                     raise DeploymentError("archive contains a non-regular file")
-                if member.size < 0 or member.size > MAX_FILE[name]:
+                if member.size < 0 or member.size > max_size(name):
                     raise DeploymentError(f"{name} exceeds its size limit")
                 total += member.size
                 if total > MAX_TOTAL:
-                    raise DeploymentError("unpacked payload exceeds 6 MiB")
+                    raise DeploymentError("unpacked payload exceeds 12 MiB")
                 source = archive.extractfile(member)
                 if source is None:
                     raise DeploymentError("archive member cannot be read")
@@ -206,7 +243,7 @@ def read_bundle(stream: BinaryIO) -> Bundle:
                 files[name] = content
     except (tarfile.TarError, EOFError, OSError) as exc:
         raise DeploymentError("invalid tar archive") from exc
-    if frozenset(files) not in ARCHIVE_LAYOUTS:
+    if not valid_layout(frozenset(files)):
         raise DeploymentError("archive is missing required files")
     try:
         metadata = json.loads(files.pop("release.json"), object_pairs_hook=_unique_object)
@@ -363,7 +400,7 @@ class Deployer:
 
     def _public_readback(self, manifest: Mapping[str, str], expected_csp: str) -> None:
         for name, digest in manifest.items():
-            path = "/" + name.removesuffix("index.html") if name == "index.html" or name in GUIDE_FILES else "/" + name
+            path = "/" + name.removesuffix("index.html") if name == "index.html" or is_page(name) else "/" + name
             status = 200
             if name == "404.html":
                 path, status = "/__recomeco_404_probe__", 404
@@ -381,7 +418,7 @@ class Deployer:
                 if lowered.get("content-type", "").split(";", 1)[0].strip().lower() != "text/html":
                     raise DeploymentError(f"unexpected public content type for {name}")
         if "404.html" in manifest:
-            for name in ("index.html", *GUIDE_FILES):
+            for name in ("index.html", *sorted(n for n in manifest if is_page(n))):
                 alias = self._request(f"{self.base_url}/{name}?ref=readback")
                 expected = f"{self.base_url}/{name.removesuffix('index.html')}?ref=readback"
                 location = next((value for key, value in alias.headers.items() if key.lower() == "location"), "")

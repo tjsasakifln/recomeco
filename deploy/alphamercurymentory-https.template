@@ -51,7 +51,7 @@ server {
     # CSP_HEADER
 
     # Match only the original request, never the internal directory index lookup.
-    if ($request_uri ~ "^(/(?:guias/(?:organizar-dividas/|negociar-dividas/|acordo-cabe-no-orcamento/)?)?)index[.]html(?:[?]|$)") {
+    if ($request_uri ~ "^(/(?:(?:guias|autor|sobre)/(?:[a-z0-9]+(?:-[a-z0-9]+)*/)?)?)index[.]html(?:[?]|$)") {
         return 308 https://www.alphamercurymentory.com.br$1$is_args$args;
     }
     if ($request_uri ~ "^//+(?:[?]|$)") {

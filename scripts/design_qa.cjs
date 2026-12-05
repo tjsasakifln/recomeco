@@ -12,7 +12,9 @@ const axePath = qaRequire.resolve('axe-core/axe.min.js');
 const baseline = process.argv.includes('--baseline');
 const reportPath = process.argv.find(a => a.startsWith('--report='))?.slice(9);
 const testResults = [];
-const htmlPages = ['/', '/guias/', '/guias/organizar-dividas/', '/guias/negociar-dividas/', '/guias/acordo-cabe-no-orcamento/'];
+// Every canonical URL in the sitemap gets the same design and accessibility review.
+const htmlPages = [...readFileSync(path.join(site, 'sitemap.xml'), 'utf8').matchAll(/<loc>https:\/\/www\.alphamercurymentory\.com\.br(\/[^<]*)<\/loc>/g)].map(m => m[1]);
+assert.equal(htmlPages[0], '/');
 const workbookRoutes = [['orcamento','budget'],['dividas','debts'],['prioridades','priority'],['capacidade','capacity'],['roteiro','script'],['propostas','proposals'],['validacao','validation'],['acordos','agreements'],['imprevistos','emergency'],['futuro','future']];
 const assets = ['guias.css', 'favicon.svg', 'logo-plantinha.svg', 'social-recomeco.jpg', 'apple-touch-icon.png', 'favicon.ico'];
 const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.svg':'image/svg+xml', '.jpg':'image/jpeg', '.ico':'image/x-icon', '.png':'image/png' };

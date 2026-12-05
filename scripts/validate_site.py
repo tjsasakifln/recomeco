@@ -87,7 +87,7 @@ def validate_public_pages() -> None:
             assert key not in placements and all(re.fullmatch(r"[a-z0-9_-]+", value) for value in key), route
             placements.add(key)
 
-    visited = {"/"}
+    edges: dict[str, set[str]] = {route: set() for route in pages}
     for route, tags in pages.items():
         for tag, attrs in tags:
             href = attrs.get("href") if tag in ("a", "link") else attrs.get("src") if tag == "img" else None
@@ -100,14 +100,28 @@ def validate_public_pages() -> None:
             assert path in pages or path.lstrip("/") in FILES, f"{route}: link sem arquivo publicado: {href}"
             if link.fragment and path in pages:
                 assert any(a.get("id") == link.fragment for _, a in pages[path]), f"{route}: âncora inválida: {href}"
-            if route == "/" and tag == "a" and path in pages:
-                visited.add(path)
-    assert visited == set(pages) - {"/404.html"}, "A home deve permitir descobrir todos os guias"
+            if tag == "a" and path in pages:
+                edges[route].add(path)
+    # Every canonical page must be reachable by links starting from the home.
+    visited, queue = {"/"}, ["/"]
+    while queue:
+        for target in edges[queue.pop()] - visited:
+            visited.add(target)
+            queue.append(target)
+    visited.discard("/404.html")
+    assert visited == set(pages) - {"/404.html"}, f"Páginas sem link a partir da home: {sorted(set(pages) - visited - {'/404.html'})}"
 
     ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
     sitemap = ET.parse(FILES["sitemap.xml"]).getroot()
     entries = [node.text for node in sitemap.findall(f"{ns}url/{ns}loc")]
     assert len(entries) == len(set(entries)) and set(entries) == {ORIGIN + route for route in visited}, "Sitemap divergente"
+    for node in sitemap.findall(f"{ns}url"):
+        route = node.findtext(f"{ns}loc").removeprefix(ORIGIN)
+        lastmod = node.findtext(f"{ns}lastmod") or ""
+        assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", lastmod), f"{route}: lastmod ausente"
+        modified = [a["content"] for tag, a in pages[route] if tag == "meta" and a.get("itemprop") == "dateModified"]
+        if modified:
+            assert lastmod == modified[0], f"{route}: lastmod {lastmod} difere do dateModified {modified[0]}"
     robots = FILES["robots.txt"].read_text(encoding="utf-8").splitlines()
     assert "Allow: /" in robots and f"Sitemap: {ORIGIN}/sitemap.xml" in robots and not any(line.startswith("Disallow:") for line in robots)
     assert all(source.is_file() for source in FILES.values()), "Arquivo público ausente"

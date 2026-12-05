@@ -11,7 +11,15 @@ O domínio canônico é `https://www.alphamercurymentory.com.br/`. A home respon
 | `/guias/negociar-dividas/` | Preparar a conversa com o credor | Aplicar o roteiro, depois consultar o método completo |
 | `/guias/acordo-cabe-no-orcamento/` | Avaliar uma oferta recebida | Comparar entrada, parcelas e total antes de decidir |
 
-O sitemap contém essas cinco URLs. A página personalizada de erro retorna
+Desde dezembro de 2026, os guias gerados por `scripts/build_guides.py` a partir
+de `content/guias/` respondem às buscas com demanda comprovada no plano
+[`seo-pesquisa/2026-12-05-plano.md`](seo-pesquisa/2026-12-05-plano.md): limpar o
+nome, quanto tempo o nome fica sujo, golpe do limpa nome, Desenrola 2026, o que
+o nome sujo impede, Registrato, score baixo, sair das dívidas ganhando pouco,
+dívida de cartão, superendividamento, planilha de dívidas e dívida com agiota.
+Cada um é um guia distinto, listado em `/guias/`.
+
+O sitemap contém as cinco URLs acima e todos os guias gerados. A página personalizada de erro retorna
 HTTP 404, tem `noindex` e fica fora do sitemap. O quiz, o caderno e a lista de
 espera são partes da home, não URLs canônicas separadas. Os guias são HTML
 estático com referências às fontes e não pedem cadastro.

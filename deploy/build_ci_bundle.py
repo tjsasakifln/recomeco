@@ -8,11 +8,30 @@ import re
 import sys
 import tarfile
 from pathlib import Path
-from ci_receive import PUBLIC_FILES
+from ci_receive import MAX_PAGES, PAGE_SECTIONS, PUBLIC_FILES, is_page
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = {"logo-plantinha.svg", "favicon.svg", "favicon.ico", "apple-touch-icon.png", "guias.css", "social-recomeco.jpg"}
 FILES = {name: ROOT / "site" / ("assets/" + name if name in ASSETS else name) for name in PUBLIC_FILES}
+
+
+def _extra_pages():
+    """Every index.html under the page sections, which the receiver accepts by pattern."""
+    pages = {}
+    for section in PAGE_SECTIONS:
+        for path in sorted((ROOT / "site" / section).glob("**/index.html")):
+            name = path.relative_to(ROOT / "site").as_posix()
+            if name in FILES:
+                continue
+            if not is_page(name):
+                raise SystemExit(f"Página fora do padrão aceito pelo receptor: {name}")
+            pages[name] = path
+    if len(pages) > MAX_PAGES:
+        raise SystemExit(f"Mais de {MAX_PAGES} páginas extras")
+    return pages
+
+
+FILES.update(_extra_pages())
 
 def main():
     commit = os.environ["GITHUB_SHA"]

@@ -18,7 +18,11 @@ from deploy.ci_receive import (
     ARCHIVE_FILES,
     GUIDE_FILES,
     LEGACY_PUBLIC_FILES,
+    MAX_ARCHIVE,
     MAX_FILE,
+    MAX_PAGE_SIZE,
+    MAX_PAGES,
+    MAX_SLUG,
     PUBLIC_FILES,
     Bundle,
     Deployer,
@@ -34,7 +38,7 @@ def digest(value: bytes) -> str:
     return hashlib.sha256(value).hexdigest()
 
 
-def public_files(label: str = "new", *, legacy: bool = False) -> dict[str, bytes]:
+def public_files(label: str = "new", *, legacy: bool = False, pages=(), page_size=None) -> dict[str, bytes]:
     files = {
         "index.html": f"<!doctype html><script>let a='{label}'</script><script>let b=2</script><script>let c=3</script>".encode(),
         "robots.txt": b"User-agent: *\nAllow: /\n",
@@ -47,16 +51,18 @@ def public_files(label: str = "new", *, legacy: bool = False) -> dict[str, bytes
     if not legacy:
         files.update({name: f"<h1>{name}</h1>".encode() for name in GUIDE_FILES})
         files.update({"404.html": b"<h1>Not found</h1>", "guias.css": b"body{}", "social-recomeco.jpg": b"jpg"})
+    for name in pages:
+        files[name] = b"x" * page_size if page_size else f"<h1>{name}</h1>".encode()
     return files
 
 
-def make_bundle(label: str = "new", *, legacy: bool = False, attempt: str = "1") -> Bundle:
-    files = public_files(label, legacy=legacy)
+def make_bundle(label: str = "new", *, legacy: bool = False, attempt: str = "1", pages=()) -> Bundle:
+    files = public_files(label, legacy=legacy, pages=pages)
     return Bundle(files, "a" * 40, "12345", attempt, {name: digest(value) for name, value in files.items()})
 
 
-def tar_payload(*, extra=None, omit=None, duplicate=None, link=None, special_type=None, pax=False, override=None, legacy=False) -> bytes:
-    files = public_files(legacy=legacy)
+def tar_payload(*, extra=None, omit=None, duplicate=None, link=None, special_type=None, pax=False, override=None, legacy=False, pages=(), page_size=None) -> bytes:
+    files = public_files(legacy=legacy, pages=pages, page_size=page_size)
     metadata = {
         "commit": "a" * 40,
         "runId": 12345,
@@ -123,17 +129,35 @@ class BundleTests(unittest.TestCase):
         bundle = read_bundle(io.BytesIO(tar_payload(legacy=True)))
         self.assertEqual(set(bundle.files), set(LEGACY_PUBLIC_FILES))
 
-    def test_only_the_exact_new_nested_paths_are_accepted(self):
+    def test_fixed_guides_are_required_and_unsafe_paths_rejected(self):
         for payload in (
             tar_payload(omit=GUIDE_FILES[2]),
-            tar_payload(extra="guias/outro/index.html"),
             tar_payload(extra="guias/../index.html"),
             tar_payload(extra="guias//index.html"),
             tar_payload(extra="guias\\index.html"),
+            tar_payload(extra="guias/Outro/index.html"),
+            tar_payload(extra="guias/outro/page.html"),
+            tar_payload(extra="guias/a/b/index.html"),
+            tar_payload(extra="guias/-x/index.html"),
+            tar_payload(extra="guias/x--y/index.html"),
+            tar_payload(extra="blog/outro/index.html"),
+            tar_payload(extra="guias/" + "a" * (MAX_SLUG + 1) + "/index.html"),
+            tar_payload(extra="guias/outro/index.html", legacy=True),
             tar_payload(omit=GUIDE_FILES[0], link=GUIDE_FILES[0]),
         ):
             with self.assertRaises(DeploymentError):
                 read_bundle(io.BytesIO(payload))
+
+    def test_extra_pages_matching_the_pattern_are_accepted(self):
+        names = ("guias/limpar-o-nome/index.html", "autor/index.html", "sobre/index.html", "autor/kaoru-sasaki/index.html")
+        bundle = read_bundle(io.BytesIO(tar_payload(pages=names)))
+        self.assertEqual(set(bundle.files), set(PUBLIC_FILES) | set(names))
+
+    def test_extra_page_limits(self):
+        with self.assertRaises(DeploymentError):
+            read_bundle(io.BytesIO(tar_payload(pages=[f"guias/p{i}/index.html" for i in range(MAX_PAGES + 1)])))
+        with self.assertRaises(DeploymentError):
+            read_bundle(io.BytesIO(tar_payload(pages=["guias/grande/index.html"], page_size=MAX_PAGE_SIZE + 1)))
 
     def test_malformed_and_missing_archives_are_rejected(self):
         for payload in (b"not a tar", tar_payload(omit="favicon.ico")):
@@ -162,7 +186,7 @@ class BundleTests(unittest.TestCase):
                 read_bundle(io.BytesIO(payload))
 
     def test_archive_limit_is_enforced_before_tar_parsing(self):
-        payload = tar_payload() + b"\0" * (6 * 1024 * 1024)
+        payload = tar_payload() + b"\0" * MAX_ARCHIVE
         with self.assertRaises(DeploymentError):
             read_bundle(io.BytesIO(payload))
 
@@ -355,6 +379,20 @@ class DeploymentTests(unittest.TestCase):
             deployer.deploy(make_bundle())
         self.assertEqual(self.h.paths.current.resolve(), self.h.old)
         self.assertEqual(self.h.paths.site_config.read_bytes(), b"old config")
+
+    def test_extra_pages_are_published_and_read_back(self):
+        page = "guias/limpar-o-nome/index.html"
+        deployer = Deployer(self.h.paths, FakeRunner(), self.h.http)
+        deployer.deploy(make_bundle(pages=(page,)))
+        self.assertEqual((self.h.paths.current.resolve() / page).read_bytes(), public_files(pages=(page,))[page])
+
+    def test_extra_page_readback_failure_rolls_back(self):
+        page = "guias/limpar-o-nome/index.html"
+        self.h.fail_public = page
+        deployer = Deployer(self.h.paths, FakeRunner(), self.h.http)
+        with self.assertRaises(DeploymentError):
+            deployer.deploy(make_bundle(pages=(page,)))
+        self.assertEqual(self.h.paths.current.resolve(), self.h.old)
 
     def test_post_switch_readback_failure_rolls_back(self):
         self.h.fail_public = GUIDE_FILES[2]

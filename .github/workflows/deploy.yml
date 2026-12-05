@@ -35,9 +35,10 @@ jobs:
         run: python scripts/validate_site.py
       - name: Validar design, teclado e acessibilidade em Chrome
         run: npm run test:design
-      - name: Reconstruir os ativos sem divergências
+      - name: Reconstruir ativos e guias sem divergências
         run: |
           npm run brand
+          python scripts/build_guides.py
           git diff --exit-code -- site
       - name: Testar backend sem dados reais
         run: python -m unittest discover -s backend -p 'test_*.py' -v
