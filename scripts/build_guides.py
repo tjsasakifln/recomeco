@@ -31,6 +31,111 @@ REQUIRED = {"title", "description", "h1", "crumb", "eyebrow", "lead", "published
             "tool", "buy", "sources", "related"}
 
 
+# Índice dos guias: assunto (o eyebrow de cada página) e a ordem dos cartões no hub.
+# Guia novo entra aqui; o gerador recusa página sem lugar ou com eyebrow diferente do assunto.
+HUB_GROUPS = {
+    'Nome sujo e score': (
+        'limpar-o-nome',
+        'nome-sujo-o-que-impede',
+        'quanto-tempo-o-nome-fica-sujo',
+        'score-baixo',
+        'consultar-cpf-gratis',
+        'registrato',
+        'negativado-sem-aviso',
+        'nome-negativado-indevidamente',
+        'paguei-a-divida-e-o-nome-continua-sujo',
+        'cancelar-protesto-cartorio',
+        'cpf-usado-por-outra-pessoa',
+        'valores-a-receber',
+    ),
+    'Negociar e fazer acordo': (
+        'serasa-limpa-nome-como-funciona',
+        'feirao-limpa-nome',
+        'acordo-certo-e-confiavel',
+        'parcelar-divida-ou-pagar-a-vista',
+        'acordo-atrasado',
+        'carta-de-quitacao',
+        'desenrola-2026',
+        'pagar-divida-com-fgts',
+        'divida-vendida-empresa-de-cobranca',
+    ),
+    'Por tipo de dívida': (
+        'divida-cartao-de-credito',
+        'cheque-especial',
+        'divida-de-emprestimo-no-banco',
+        'divida-de-loja-crediario',
+        'divida-fies',
+        'consorcio-atrasado',
+        'divida-com-agiota',
+        'dividas-de-bets',
+    ),
+    'Contas da casa': (
+        'conta-de-luz-atrasada',
+        'corte-de-luz-por-falta-de-pagamento',
+        'tarifa-social-de-energia-eletrica',
+        'conta-de-agua-atrasada',
+        'gas-do-povo',
+        'aluguel-atrasado-despejo',
+        'condominio-atrasado',
+        'iptu-atrasado',
+        'mensalidade-escolar-atrasada',
+    ),
+    'Dívida com o governo': (
+        'divida-ativa-da-uniao',
+        'cpf-pendente-de-regularizacao',
+        'ipva-atrasado',
+        'multa-de-transito-atrasada',
+        'mei-atrasado',
+    ),
+    'Crédito com segurança': (
+        'emprestimo-para-negativado',
+        'cartao-de-credito-para-negativado',
+        'conta-digital-para-negativado',
+        'portabilidade-de-credito',
+        'juros-abusivos-emprestimo',
+        'credito-do-trabalhador',
+        'antecipacao-saque-aniversario',
+        'consignado-inss',
+        'bloqueio-consignado-inss',
+        'consignado-indevido-inss',
+    ),
+    'Golpes e cobrança abusiva': (
+        'golpe-limpa-nome',
+        'boleto-falso',
+        'cobranca-abusiva-ligacoes',
+        'cobranca-indevida-devolucao-em-dobro',
+        'reclamar-procon-consumidor-gov',
+        'superendividamento',
+    ),
+    'Cobrança na Justiça': (
+        'fui-processado-por-divida',
+        'penhora-de-salario',
+        'bloqueio-judicial-de-conta',
+        'bolsa-familia-penhorado',
+        'divida-pode-tomar-a-casa',
+        'busca-e-apreensao-de-veiculo',
+    ),
+    'Família e dívidas': (
+        'divida-do-marido',
+        'divida-de-falecido-quem-paga',
+        'pensao-alimenticia-atrasada',
+        'emprestei-meu-nome-e-nao-pagaram',
+        'emprestei-dinheiro-e-nao-pagaram',
+        'financas-do-casal',
+        'ansiedade-por-dividas',
+    ),
+    'Organizar o dinheiro': (
+        'sair-das-dividas-ganhando-pouco',
+        'planilha-de-dividas',
+        'orcamento-domestico',
+        'como-organizar-o-salario',
+        'reserva-de-emergencia',
+        'como-juntar-dinheiro-ganhando-pouco',
+        'como-nao-se-endividar',
+    ),
+}
+
+
 def esc(value: str) -> str:
     return html.escape(value, quote=True)
 
@@ -58,8 +163,48 @@ def load_pages() -> list[dict]:
         meta["sections"] = re.findall(r'<section id="([a-z0-9-]+)">\s*<h2>(.*?)</h2>', meta["body"], re.S)
         if len(meta["sections"]) < 3:
             raise SystemExit(f"{path}: use ao menos três seções com id e h2")
+        problems = design_problems(meta["body"], meta["sections"])
+        if problems:
+            raise SystemExit(f"{path}: fora do padrão editorial (docs/design/README.md):\n  - " + "\n  - ".join(problems))
         pages.append(meta)
+    placed = {slug: label for label, slugs in HUB_GROUPS.items() for slug in slugs}
+    for meta in pages:
+        if placed.get(meta["slug"]) != meta["eyebrow"]:
+            raise SystemExit(f"content/guias/{meta['slug']}.html: eyebrow precisa ser um assunto de HUB_GROUPS e bater com o lugar do guia")
+    extra = set(placed) - {meta["slug"] for meta in pages}
+    if extra:
+        raise SystemExit(f"HUB_GROUPS cita guias sem arquivo: {sorted(extra)}")
     return pages
+
+
+# Vocabulário do texto corrido dos guias, o mesmo dos guias escritos à mão.
+ALLOWED_TAGS = {"section", "h2", "h3", "p", "ul", "ol", "li", "strong", "em", "a", "div",
+                "table", "caption", "thead", "tbody", "tr", "th", "td"}
+ALLOWED_DIVS = {"guide-example", "guide-table-scroll"}
+
+
+def design_problems(body: str, sections: list[tuple[str, str]]) -> list[str]:
+    problems = []
+    for tag, attrs in re.findall(r"<([a-zA-Z0-9]+)([^>]*)>", body):
+        tag = tag.lower()
+        if tag not in ALLOWED_TAGS:
+            problems.append(f"tag <{tag}> não faz parte do vocabulário dos guias")
+        if re.search(r"\s(style|on[a-z]+)=", attrs):
+            problems.append(f"<{tag}> com atributo de estilo ou evento")
+        if tag == "div":
+            classes = set(re.findall(r'class="([^"]+)"', attrs)[0].split()) if 'class="' in attrs else set()
+            if not classes & ALLOWED_DIVS:
+                problems.append("<div> sem classe guide-example ou guide-table-scroll")
+    # Caixa de destaque: rótulo em <h3>, depois o texto, como "Roteiro para falar ou escrever".
+    for box in re.findall(r'<div class="guide-example">\s*(<[a-z0-9]+)', body):
+        if box != "<h3":
+            problems.append("caixa guide-example precisa começar com um <h3> de rótulo")
+    numbered = [bool(re.match(r"\d+\. ", h2)) for _sid, h2 in sections]
+    if any(numbered) and not all(numbered):
+        problems.append("numere todas as seções (passo a passo) ou nenhuma (perguntas)")
+    if re.search(r"<p>\s*<strong>[^<]{1,40}:</strong>", body):
+        problems.append("rótulo em negrito no início do parágrafo: use uma caixa guide-example com <h3>")
+    return sorted(set(problems))
 
 
 def cover_thumb() -> str:
@@ -95,6 +240,13 @@ def render(page: dict, titles: dict[str, str], thumb: str) -> str:
         if route not in titles:
             raise SystemExit(f"{slug}: guia relacionado desconhecido {route}")
         related.append(f'<li><span class="related-intent">{esc(intent)}</span><a href="{route}">{esc(titles[route])}</a></li>')
+    # Liga o guia aos vizinhos do mesmo assunto, para nenhum ficar dependente só do índice.
+    group = HUB_GROUPS[page["eyebrow"]]
+    taken = {route for _, route in page["related"]} | {f"/guias/{slug}/"}
+    start = group.index(slug)
+    siblings = [f"/guias/{s}/" for s in group[start + 1:] + group[:start]]
+    for route in [r for r in siblings if r not in taken][:3]:
+        related.append(f'<li><span class="related-intent">Também em {esc(page["eyebrow"])}</span><a href="{route}">{esc(titles[route])}</a></li>')
     return f"""<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -120,7 +272,7 @@ def render(page: dict, titles: dict[str, str], thumb: str) -> str:
   <meta name="twitter:image" content="{ORIGIN}/social-recomeco.jpg">
   <meta name="twitter:image:alt" content="RECOMEÇO, de Kaoru Sasaki. Um broto verde cresce no solo seco.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
-  <link rel="stylesheet" href="/guias.css?v=editorial-1">
+  <link rel="stylesheet" href="/guias.css?v=editorial-2">
 </head>
 <body>
   <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
@@ -160,14 +312,27 @@ def brazilian_date(value: str) -> str:
 
 
 def render_hub(pages: list[dict]) -> str:
-    cards = "".join(
-        f'<article class="guide-card"><p class="eyebrow">{esc(p["eyebrow"])}</p>'
-        f'<h3><a href="/guias/{p["slug"]}/">{esc(p["h1"])}</a></h3><p>{esc(p["intent"])}</p></article>'
-        for p in pages
-    )
+    """Agrupa os guias por assunto, na ordem de HUB_GROUPS, com um sumário de âncoras no topo."""
+    by_slug = {p["slug"]: p for p in pages}
+    parts, toc = [], []
+    index = 3  # os três guias escritos à mão ocupam 01 a 03 no topo do índice
+    for number, (label, slugs) in enumerate(HUB_GROUPS.items(), start=1):
+        cards = []
+        for slug in slugs:
+            p = by_slug[slug]
+            index += 1
+            # Mesma anatomia dos cartões originais: índice e rótulo, título, frase da leitora.
+            cards.append(
+                f'<article class="guide-card"><p class="eyebrow"><span class="guide-index" aria-hidden="true">{index:02d} /</span> {esc(p["crumb"])}</p>'
+                f'<h3><a href="/guias/{p["slug"]}/">{esc(p["h1"])}</a></h3><p>{esc(p["intent"])}</p></article>'
+            )
+        toc.append(f'<li><a href="#assunto-{number}">{esc(label)}</a> ({len(slugs)})</li>')
+        parts.append(f'<section class="copy" aria-labelledby="assunto-{number}"><h2 id="assunto-{number}">{esc(label)}</h2></section>'
+                     f'<div class="guide-grid">{"".join(cards)}</div>')
     return (f'{HUB_START}<section class="copy" aria-labelledby="mais-guias"><h2 id="mais-guias">Mais guias por assunto</h2>'
-            f'<p>Respostas diretas para as dúvidas mais buscadas sobre nome sujo, dívidas e acordos.</p></section>'
-            f'<div class="guide-grid">{cards}</div>{HUB_END}')
+            f'<p>Respostas diretas para as dúvidas mais buscadas sobre nome sujo, dívidas, contas atrasadas, acordos e direitos. Escolha o assunto:</p>'
+            f'<ul>{"".join(toc)}</ul></section>'
+            f'{"".join(parts)}{HUB_END}')
 
 
 def render_sitemap(pages: list[dict]) -> str:
