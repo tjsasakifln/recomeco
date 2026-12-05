@@ -29,7 +29,15 @@ O pacote enviado por SSH contém somente os arquivos abaixo e um manifesto:
 * `404.html`
 * `guias.css`
 * `social-recomeco.jpg`
+* páginas extras `guias/<slug>/index.html`, `autor/[<slug>/]index.html` e
+  `sobre/[<slug>/]index.html`, descobertas pelo `build_ci_bundle.py`
 * `release.json`
+
+As páginas extras são aceitas por padrão, sem mudar o receptor a cada guia
+novo: slug só com letras minúsculas, números e hífens simples (até 80
+caracteres), no máximo 300 páginas, 128 KiB cada, pacote de até 12 MiB. Os
+guias fixos continuam obrigatórios. O readback HTTPS lê cada página extra pela
+URL canônica e confere o redirecionamento do alias `index.html`.
 
 O receptor root é instalado fora do checkout em
 `/usr/local/sbin/recomeco-ci-receive`, com template Nginx confiável em
@@ -85,5 +93,35 @@ revisão operacional.
 Ao ampliar a lista, instale primeiro o receptor e o template revisados no VPS
 com cópia da versão anterior, sob o mesmo lock de publicação. Só depois envie
 o commit do site. Para transição ou rollback, o receptor reconhece o conjunto
-completo anterior de sete arquivos. Um pacote parcial ou com caminhos a mais
-é rejeitado, inclusive sob `guias/`.
+completo anterior de sete arquivos. Um pacote parcial, sem um guia fixo, ou com
+caminho fora do padrão das páginas extras é rejeitado.
+
+### Instalação das páginas por padrão (dezembro de 2026)
+
+O receptor e o template desta versão precisam estar no servidor **antes** do
+primeiro push em `main` com guias novos. Com o receptor antigo, o pacote é
+recusado e o site atual continua no ar. Sob o lock de publicação, guarde cópias
+de `/usr/local/sbin/recomeco-ci-receive` e de
+`/etc/recomeco-deploy/nginx.template`, instale `deploy/ci_receive.py` e
+`deploy/alphamercurymentory-https.template` revisados com o mesmo dono e as
+mesmas permissões, rode `nginx -t` e só então faça o push. Para voltar, restaure
+as duas cópias.
+
+Instalado em 5 de dezembro de 2026, às 17:49 (horário do servidor), sob o lock de
+publicação. Antes da troca, o receptor e o template instalados eram idênticos aos
+de `a23c3a2`, e os 25 testes do receptor passaram no Python 3.13.5 do servidor.
+SHA-256 instalados: receptor `04964cb1…a71bc` e template `f0566dd6…a094`.
+Cópias anteriores: `/usr/local/sbin/recomeco-ci-receive.bak-20261205-174953` e
+`/etc/recomeco-deploy/nginx.template.bak-20261205-174953`. Depois da instalação,
+`nginx -t` passou e Nginx e a lista de espera continuaram ativos.
+
+## Guias gerados
+
+Os guias novos ficam em `content/guias/<slug>.html`: um comentário JSON com
+título, descrição, datas, fontes e guias relacionados, seguido das seções.
+`python scripts/build_guides.py` gera `site/guias/<slug>/index.html`, o bloco
+“Mais guias por assunto” de `/guias/` e o `sitemap.xml`, com `lastmod` igual ao
+`dateModified` da página. A CI roda o gerador e falha se o HTML publicado
+estiver desatualizado. O `validate_site.py` exige que toda página seja
+alcançável por links a partir da home, e o `design_qa.cjs` revisa cada URL do
+sitemap.
