@@ -8,7 +8,7 @@ import re
 import sys
 import tarfile
 from pathlib import Path
-from ci_receive import MAX_PAGES, PAGE_SECTIONS, PUBLIC_FILES, is_page
+from ci_receive import INDEXNOW_FILE, MAX_PAGES, PAGE_SECTIONS, PUBLIC_FILES, is_page
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = {"logo-plantinha.svg", "favicon.svg", "favicon.ico", "apple-touch-icon.png", "guias.css", "social-recomeco.jpg"}
@@ -32,6 +32,8 @@ def _extra_pages():
 
 
 FILES.update(_extra_pages())
+if (ROOT / "site" / INDEXNOW_FILE).is_file():
+    FILES[INDEXNOW_FILE] = ROOT / "site" / INDEXNOW_FILE
 
 def main():
     commit = os.environ["GITHUB_SHA"]

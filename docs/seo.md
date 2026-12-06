@@ -40,6 +40,13 @@ estático com referências às fontes e não pedem cadastro.
    indexação coloca a URL na fila. Nenhum dos dois comprova que entrou no índice.
    Use também o relatório de páginas filtrado pelo sitemap. Para exclusões,
    registre o motivo e confronte a publicação antes de pedir novo rastreamento.
+4. Avise o [IndexNow](https://www.indexnow.org/documentation) (Bing, Yandex e
+   outros; o Google não usa) só das URLs criadas, alteradas de forma relevante
+   ou removidas na versão: `python scripts/indexnow_submit.py URL...` ou
+   `--since AAAA-MM-DD` para as URLs do sitemap com `lastmod` a partir da data.
+   A chave é pública por definição, fica em `deploy/ci_receive.py`
+   (`INDEXNOW_KEY`) e é servida na raiz em `/<chave>.txt`. Não reenvie o
+   sitemap inteiro sem mudança.
 
 Referências: [requisitos do Google](https://developers.google.com/search/docs/essentials/technical),
 [sitemaps](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)

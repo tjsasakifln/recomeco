@@ -115,6 +115,17 @@ Cópias anteriores: `/usr/local/sbin/recomeco-ci-receive.bak-20261205-174953` e
 `/etc/recomeco-deploy/nginx.template.bak-20261205-174953`. Depois da instalação,
 `nginx -t` passou e Nginx e a lista de espera continuaram ativos.
 
+### Chave IndexNow (dezembro de 2026)
+
+O receptor aceita, de forma opcional, o arquivo `site/<INDEXNOW_KEY>.txt` na
+raiz do release, com conteúdo exatamente igual à chave definida em
+`ci_receive.py`. Qualquer outro `.txt`, ou a chave com outro conteúdo, é
+rejeitado. Como o arquivo é opcional, o receptor novo aceita os pacotes antigos
+e o rollback continua possível. Instale o receptor desta versão pelo mesmo
+procedimento acima antes do primeiro push em `main` que contenha o arquivo.
+Com o receptor antigo, esse pacote é recusado e o site atual continua no ar.
+O template Nginx não muda.
+
 ## Guias gerados
 
 Os guias novos ficam em `content/guias/<slug>.html`: um comentário JSON com
