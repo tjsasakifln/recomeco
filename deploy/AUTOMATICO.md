@@ -126,6 +126,13 @@ procedimento acima antes do primeiro push em `main` que contenha o arquivo.
 Com o receptor antigo, esse pacote é recusado e o site atual continua no ar.
 O template Nginx não muda.
 
+Instalado em 6 de dezembro de 2026, às 13:44 (horário do servidor), sob o lock de
+publicação. Antes da troca, o receptor instalado era idêntico ao de `1e96f0d`
+(`04964cb1…a71bc`), e os 28 testes do receptor passaram no Python 3.13.5 do
+servidor. SHA-256 instalado: `14121b07…fe457`. Cópia anterior:
+`/usr/local/sbin/recomeco-ci-receive.bak-20261206-134443`. Depois da instalação,
+`nginx -t` passou e Nginx e a lista de espera continuaram ativos.
+
 ## Guias gerados
 
 Os guias novos ficam em `content/guias/<slug>.html`: um comentário JSON com
