@@ -58,6 +58,11 @@ ARCHIVE_LAYOUTS = (frozenset((*LEGACY_PUBLIC_FILES, "release.json")), ARCHIVE_FI
 PAGE_SECTIONS = ("guias", "autor", "sobre")
 PAGE_RE = re.compile(r"(?:" + "|".join(PAGE_SECTIONS) + r")/(?:[a-z0-9]+(?:-[a-z0-9]+)*/)?index\.html\Z")
 MAX_SLUG = 80
+# IndexNow key file (https://www.indexnow.org/documentation): optional, served
+# from the site root so the key covers every URL of the host. Its name and
+# content are the key itself; the key is public by design.
+INDEXNOW_KEY = "7e712633e84836e5a236ea19e2b5147b"
+INDEXNOW_FILE = INDEXNOW_KEY + ".txt"
 MAX_PAGES = 300
 MAX_PAGE_SIZE = 128 * 1024
 MAX_ARCHIVE = 12 * 1024 * 1024
@@ -75,6 +80,7 @@ MAX_FILE = {
     "guias.css": 64 * 1024,
     "social-recomeco.jpg": 512 * 1024,
     "release.json": 64 * 1024,
+    INDEXNOW_FILE: 128,
 }
 
 
@@ -89,7 +95,7 @@ def is_page(name: str) -> bool:
 
 
 def is_allowed(name: str) -> bool:
-    return name in ARCHIVE_FILES or is_page(name)
+    return name in ARCHIVE_FILES or name == INDEXNOW_FILE or is_page(name)
 
 
 def max_size(name: str) -> int:
@@ -97,10 +103,11 @@ def max_size(name: str) -> int:
 
 
 def valid_layout(names: frozenset[str]) -> bool:
-    """The legacy layout, or every fixed file plus at most MAX_PAGES extra pages."""
+    """The legacy layout, or every fixed file plus at most MAX_PAGES extra pages
+    and, optionally, the IndexNow key file."""
     if names == ARCHIVE_LAYOUTS[0]:
         return True
-    extra = names - ARCHIVE_FILES
+    extra = names - ARCHIVE_FILES - {INDEXNOW_FILE}
     return ARCHIVE_FILES <= names and len(extra) <= MAX_PAGES and all(is_page(name) for name in extra)
 
 
@@ -245,6 +252,8 @@ def read_bundle(stream: BinaryIO) -> Bundle:
         raise DeploymentError("invalid tar archive") from exc
     if not valid_layout(frozenset(files)):
         raise DeploymentError("archive is missing required files")
+    if INDEXNOW_FILE in files and files[INDEXNOW_FILE] != INDEXNOW_KEY.encode():
+        raise DeploymentError("IndexNow key file must contain only the key")
     try:
         metadata = json.loads(files.pop("release.json"), object_pairs_hook=_unique_object)
     except (UnicodeDecodeError, json.JSONDecodeError, TypeError) as exc:

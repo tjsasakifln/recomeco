@@ -17,6 +17,8 @@ from unittest import mock
 from deploy.ci_receive import (
     ARCHIVE_FILES,
     GUIDE_FILES,
+    INDEXNOW_FILE,
+    INDEXNOW_KEY,
     LEGACY_PUBLIC_FILES,
     MAX_ARCHIVE,
     MAX_FILE,
@@ -38,7 +40,7 @@ def digest(value: bytes) -> str:
     return hashlib.sha256(value).hexdigest()
 
 
-def public_files(label: str = "new", *, legacy: bool = False, pages=(), page_size=None) -> dict[str, bytes]:
+def public_files(label: str = "new", *, legacy: bool = False, pages=(), page_size=None, key=None) -> dict[str, bytes]:
     files = {
         "index.html": f"<!doctype html><script>let a='{label}'</script><script>let b=2</script><script>let c=3</script>".encode(),
         "robots.txt": b"User-agent: *\nAllow: /\n",
@@ -53,16 +55,18 @@ def public_files(label: str = "new", *, legacy: bool = False, pages=(), page_siz
         files.update({"404.html": b"<h1>Not found</h1>", "guias.css": b"body{}", "social-recomeco.jpg": b"jpg"})
     for name in pages:
         files[name] = b"x" * page_size if page_size else f"<h1>{name}</h1>".encode()
+    if key is not None:
+        files[INDEXNOW_FILE] = key
     return files
 
 
-def make_bundle(label: str = "new", *, legacy: bool = False, attempt: str = "1", pages=()) -> Bundle:
-    files = public_files(label, legacy=legacy, pages=pages)
+def make_bundle(label: str = "new", *, legacy: bool = False, attempt: str = "1", pages=(), key=None) -> Bundle:
+    files = public_files(label, legacy=legacy, pages=pages, key=key)
     return Bundle(files, "a" * 40, "12345", attempt, {name: digest(value) for name, value in files.items()})
 
 
-def tar_payload(*, extra=None, omit=None, duplicate=None, link=None, special_type=None, pax=False, override=None, legacy=False, pages=(), page_size=None) -> bytes:
-    files = public_files(legacy=legacy, pages=pages, page_size=page_size)
+def tar_payload(*, extra=None, omit=None, duplicate=None, link=None, special_type=None, pax=False, override=None, legacy=False, pages=(), page_size=None, key=None) -> bytes:
+    files = public_files(legacy=legacy, pages=pages, page_size=page_size, key=key)
     metadata = {
         "commit": "a" * 40,
         "runId": 12345,
@@ -152,6 +156,19 @@ class BundleTests(unittest.TestCase):
         names = ("guias/limpar-o-nome/index.html", "autor/index.html", "sobre/index.html", "autor/kaoru-sasaki/index.html")
         bundle = read_bundle(io.BytesIO(tar_payload(pages=names)))
         self.assertEqual(set(bundle.files), set(PUBLIC_FILES) | set(names))
+
+    def test_indexnow_key_file_is_optional_and_must_hold_the_key(self):
+        key = INDEXNOW_KEY.encode()
+        bundle = read_bundle(io.BytesIO(tar_payload(key=key)))
+        self.assertEqual(set(bundle.files), set(PUBLIC_FILES) | {INDEXNOW_FILE})
+        for payload in (
+            tar_payload(key=b"other"),
+            tar_payload(key=key + b"\n"),
+            tar_payload(extra="0" * 32 + ".txt"),
+            tar_payload(legacy=True, key=key),
+        ):
+            with self.assertRaises(DeploymentError):
+                read_bundle(io.BytesIO(payload))
 
     def test_extra_page_limits(self):
         with self.assertRaises(DeploymentError):
@@ -385,6 +402,18 @@ class DeploymentTests(unittest.TestCase):
         deployer = Deployer(self.h.paths, FakeRunner(), self.h.http)
         deployer.deploy(make_bundle(pages=(page,)))
         self.assertEqual((self.h.paths.current.resolve() / page).read_bytes(), public_files(pages=(page,))[page])
+
+    def test_indexnow_key_file_is_published_and_read_back(self):
+        deployer = Deployer(self.h.paths, FakeRunner(), self.h.http)
+        deployer.deploy(make_bundle(key=INDEXNOW_KEY.encode()))
+        self.assertEqual((self.h.paths.current.resolve() / INDEXNOW_FILE).read_bytes(), INDEXNOW_KEY.encode())
+
+    def test_indexnow_key_readback_failure_rolls_back(self):
+        self.h.fail_public = INDEXNOW_FILE
+        deployer = Deployer(self.h.paths, FakeRunner(), self.h.http)
+        with self.assertRaises(DeploymentError):
+            deployer.deploy(make_bundle(key=INDEXNOW_KEY.encode()))
+        self.assertEqual(self.h.paths.current.resolve(), self.h.old)
 
     def test_extra_page_readback_failure_rolls_back(self):
         page = "guias/limpar-o-nome/index.html"
