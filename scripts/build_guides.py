@@ -26,7 +26,12 @@ ORIGIN = "https://www.alphamercurymentory.com.br"
 CHECKOUT = "https://pay.kiwify.com.br/74LIJVA?region=br&amp;src=site_recomeco&amp;s1={slug}&amp;s2={pos}&amp;s3=conversao_v2"
 HUB_START, HUB_END = "<!-- guias-gerados:inicio -->", "<!-- guias-gerados:fim -->"
 # URLs escritas à mão, mantidas no sitemap antes das geradas.
-MANUAL_URLS = ("/", "/guias/", "/guias/organizar-dividas/", "/guias/negociar-dividas/", "/guias/acordo-cabe-no-orcamento/")
+MANUAL_URLS = ("/", "/guias/", "/guias/organizar-dividas/", "/guias/negociar-dividas/", "/guias/acordo-cabe-no-orcamento/",
+               "/autor/kaoru-sasaki/", "/sobre/")
+AUTHOR_URL = "/autor/kaoru-sasaki/"
+FOOTER_NAV = ('<a href="/">Início</a><a href="/guias/">Guias gratuitos</a><a href="/#livro">O livro</a>'
+              '<a href="/autor/kaoru-sasaki/">O autor</a><a href="/sobre/">Como os guias são feitos</a>'
+              '<a href="/#contato">Ajuda e contato</a><a href="/#mentoria">Mentoria</a>')
 REQUIRED = {"title", "description", "h1", "crumb", "eyebrow", "lead", "published", "modified", "intent",
             "tool", "buy", "sources", "related"}
 
@@ -286,21 +291,45 @@ def render(page: dict, titles: dict[str, str], thumb: str) -> str:
     <nav class="breadcrumb" aria-label="Caminho da página"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="/"><span itemprop="name">Início</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="/guias/"><span itemprop="name">Guias</span></a><meta itemprop="position" content="2"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><span itemprop="name" aria-current="page">{esc(page["crumb"])}</span><meta itemprop="position" content="3"></li></ol></nav>
     <article itemscope itemtype="https://schema.org/Article">
       <link itemprop="mainEntityOfPage" href="{url}"><meta itemprop="datePublished" content="{page["published"]}"><meta itemprop="dateModified" content="{page["modified"]}"><link itemprop="image" href="{ORIGIN}/social-recomeco.jpg"><meta itemprop="inLanguage" content="pt-BR">
-      <header class="intro"><p class="eyebrow">{esc(page["eyebrow"])} · Guia gratuito</p><h1 itemprop="headline">{esc(page["h1"])}</h1><p itemprop="description">{esc(page["lead"])}</p><p class="byline">Por <span itemprop="author" itemscope itemtype="https://schema.org/Person"><a itemprop="url" href="/#autor"><span itemprop="name">Kaoru Sasaki</span></a></span>, autor do <a href="/#livro">livro RECOMEÇO</a>. Revisado em <time datetime="{page["modified"]}">{brazilian_date(page["modified"])}</time>.</p></header>
+      <header class="intro"><p class="eyebrow">{esc(page["eyebrow"])} · Guia gratuito</p><h1 itemprop="headline">{esc(page["h1"])}</h1><p itemprop="description">{esc(page["lead"])}</p><p class="byline">Por <span itemprop="author" itemscope itemtype="https://schema.org/Person"><a itemprop="url" href="{AUTHOR_URL}"><span itemprop="name">Kaoru Sasaki</span></a></span>, autor do <a href="/#livro">livro RECOMEÇO</a>. Revisado em <time datetime="{page["modified"]}">{brazilian_date(page["modified"])}</time>.</p></header>
       <nav class="reading-links" aria-label="Neste guia"><strong>Neste guia</strong><ul>{reading}</ul></nav>
       <div class="copy" itemprop="articleBody">
-{page["body"]}
+{with_mid_offer(page["body"], slug)}
       </div>
       <aside class="copy tool" aria-labelledby="tool-title"><h2 id="tool-title">Aplique o que acabou de ler</h2><p>{esc(tool["text"])}</p><a class="button secondary" href="{esc(tool["href"])}">{esc(tool["label"])}</a></aside>
       <aside class="purchase" aria-labelledby="buy-title"><div class="purchase-reading"><img class="offer-thumb cover-mini" src="{thumb}" width="96" height="144" alt="Capa do livro RECOMEÇO" loading="lazy" decoding="async"><div><p class="eyebrow">Para continuar no seu ritmo</p><h2 id="buy-title">Quer seguir com o livro?</h2><p>{esc(buy["text"])}</p></div></div><div class="purchase-actions"><p class="note">Livro digital · R$ 29,90 no Pix, boleto ou cartão.</p><a class="preview-link" href="/#amostra">Ler o trecho do capítulo 1</a><a class="button primary" data-checkout="pos_leitura" href="{CHECKOUT.format(slug=slug, pos='pos_leitura')}" referrerpolicy="no-referrer" aria-label="{esc(buy["label"])} na Kiwify">{esc(buy["label"])} <span class="extern" aria-hidden="true">↗</span></a></div></aside>
+      <p class="copy share-line"><a href="{whatsapp_share(page["h1"], url)}">Mandar este guia para alguém pelo WhatsApp <span class="extern" aria-hidden="true">↗</span></a></p>
       <section class="copy sources" aria-labelledby="sources-title"><h2 id="sources-title">Fontes para consulta</h2><ul>{sources}</ul><p>Conteúdo educacional, revisado na data acima. Regras e programas mudam: confirme nos canais oficiais. Se houver fraude, processo ou risco a um bem essencial, procure orientação adequada à sua situação.</p></section>
     </article>
     <section class="copy related" aria-labelledby="related-title"><h2 id="related-title">Continue pelos guias gratuitos</h2><ul>{"".join(related)}</ul></section>
   </main>
-  <footer class="wrap footer"><div><a class="footer-mark" href="/" aria-label="RECOMEÇO, página inicial"><img src="/logo-plantinha.svg" width="23" height="28" alt=""><strong>RECOMEÇO</strong></a><p class="footer-disclaimer">Kaoru Sasaki · Primeira edição digital · Conteúdo educacional.</p></div><nav aria-label="Rodapé"><a href="/">Início</a><a href="/guias/">Guias gratuitos</a><a href="/#livro">O livro</a><a href="/#contato">Ajuda e contato</a><a href="/#mentoria">Mentoria</a></nav></footer>
+  <footer class="wrap footer"><div><a class="footer-mark" href="/" aria-label="RECOMEÇO, página inicial"><img src="/logo-plantinha.svg" width="23" height="28" alt=""><strong>RECOMEÇO</strong></a><p class="footer-disclaimer">Kaoru Sasaki · Primeira edição digital · Conteúdo educacional.</p></div><nav aria-label="Rodapé">{FOOTER_NAV}</nav></footer>
 </body>
 </html>
 """
+
+
+MID_OFFER = (
+    '<aside class="guide-example mid-offer" aria-label="Sobre o livro RECOMEÇO"><h3>Este guia resolve uma dúvida. O livro mostra o caminho inteiro.</h3>'
+    '<p>São 12 capítulos curtos para ler no celular: pôr as dívidas no papel, descobrir qual vem primeiro, saber quanto dá para pagar, '
+    'negociar sem aceitar no impulso e levar o acordo até a última parcela, mesmo com renda que muda. Livro digital, R$ 29,90 no Pix, boleto ou cartão.</p>'
+    '<p><a data-checkout="meio_guia" href="{href}" referrerpolicy="no-referrer" aria-label="Comprar o livro RECOMEÇO na Kiwify">Comprar o livro <span class="extern" aria-hidden="true">↗</span></a>'
+    ' · <a href="/#amostra">Ler antes o trecho do capítulo 1</a></p></aside>'
+)
+
+
+def with_mid_offer(body: str, slug: str) -> str:
+    """Põe a oferta do livro depois da segunda seção, onde a leitora já recebeu ajuda e ainda está lendo."""
+    parts = body.split("</section>")
+    if len(parts) < 4:
+        raise SystemExit(f"{slug}: poucas seções para a oferta do meio")
+    offer = MID_OFFER.format(href=CHECKOUT.format(slug=slug, pos="meio_guia"))
+    return "</section>".join(parts[:2]) + "</section>\n        " + offer + "</section>".join(parts[2:])
+
+
+def whatsapp_share(h1: str, url: str) -> str:
+    from urllib.parse import quote
+    return esc("https://wa.me/?text=" + quote(f"{h1}: {url}", safe=""))
 
 
 MONTHS = ("janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro")
@@ -341,11 +370,18 @@ def render_sitemap(pages: list[dict]) -> str:
     lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for route in MANUAL_URLS:
         loc = ORIGIN + route
-        lines.append(f"  <url><loc>{loc}</loc><lastmod>{lastmods[loc]}</lastmod></url>")
+        lines.append(f"  <url><loc>{loc}</loc><lastmod>{manual_lastmod(route) or lastmods[loc]}</lastmod></url>")
     for p in pages:
         lines.append(f"  <url><loc>{ORIGIN}/guias/{p['slug']}/</loc><lastmod>{p['modified']}</lastmod></url>")
     lines.append("</urlset>")
     return "\n".join(lines) + "\n"
+
+
+def manual_lastmod(route: str) -> str | None:
+    """Data de revisão de uma página escrita à mão, lida do dateModified dela, se houver."""
+    source = (SITE / route.strip("/") / "index.html").read_text(encoding="utf-8")
+    match = re.search(r'itemprop="dateModified" content="(\d{4}-\d{2}-\d{2})"', source)
+    return match.group(1) if match else None
 
 
 def write(path: Path, content: str) -> None:
