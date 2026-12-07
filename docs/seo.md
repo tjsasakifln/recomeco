@@ -10,6 +10,8 @@ O domínio canônico é `https://www.alphamercurymentory.com.br/`. A home respon
 | `/guias/organizar-dividas/` | Pôr contas atrasadas em ordem | Montar o inventário, depois seguir com o livro |
 | `/guias/negociar-dividas/` | Preparar a conversa com o credor | Aplicar o roteiro, depois consultar o método completo |
 | `/guias/acordo-cabe-no-orcamento/` | Avaliar uma oferta recebida | Comparar entrada, parcelas e total antes de decidir |
+| `/autor/kaoru-sasaki/` | Saber quem escreve (E-E-A-T, `ProfilePage` + `Person`) | Conhecer o método, ler a amostra ou comprar |
+| `/sobre/` | Avaliar se o conteúdo é confiável (política editorial) | Seguir para os guias ou o livro |
 
 Desde dezembro de 2026, os guias gerados por `scripts/build_guides.py` a partir
 de `content/guias/` respondem às buscas com demanda comprovada no plano
@@ -73,6 +75,12 @@ quando houver dados. Priorize primeiro guias descobertos mas excluídos e, depoi
 páginas com impressões suficientes e poucos cliques para a intenção observada.
 Atualize exemplos e fontes com base nas dúvidas reais; não publique variações
 redundantes do mesmo artigo para aumentar o número de páginas.
+
+Desde 7 de dezembro de 2026, a home liga direto os oito guias de maior demanda
+("Dúvidas mais buscadas"), o `author` dos guias aponta para a página do autor e
+cada guia gerado tem uma oferta curta depois da segunda seção (`s2=meio_guia`) e
+um link para enviar o guia pelo WhatsApp. Compare `meio_guia` com `pos_leitura`
+e `menu` por guia para decidir se a oferta do meio fica.
 
 Na Kiwify, filtre vendas por `src=site_recomeco`, `s1` (página), `s2`
 (posição do CTA) e `s3=conversao_v2` (versão da oferta). Os links usam parâmetros estáticos e não encaminham
