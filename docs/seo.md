@@ -65,6 +65,18 @@ encontradas. A Inspeção de URL confirmou duas no índice:
 | `/guias/negociar-dividas/` | Detectada, mas não indexada no momento |
 | `/guias/acordo-cabe-no-orcamento/` | Indexada |
 
+Em 7 de dezembro de 2026, depois da publicação da página do autor e da política
+editorial, a Inspeção de URL mostrou:
+
+| URL canônica | Estado observado no Search Console |
+| --- | --- |
+| `/` | Indexada |
+| `/autor/kaoru-sasaki/` | O Google não reconhece o URL (ainda não descoberta) |
+| `/sobre/` | O Google não reconhece o URL (ainda não descoberta) |
+
+O pedido de indexação das três foi recusado com "A cota foi excedida": a cota
+diária da propriedade já estava gasta. Repita no dia seguinte.
+
 Esta é uma leitura do índice das URLs. Ela não confirma que o Google já
 rastreou a versão mais recente nem mede tráfego ou vendas.
 
@@ -94,3 +106,32 @@ no navegador. Atualize o valor à vista na abertura, no bloco `#oferta` e no FAQ
 na mesma publicação. Parcelamento com acréscimo não deve ser anunciado como preço à vista.
 No exercício, todas as rotas comerciais usam o mesmo código `quiz_resultado`.
 As escolhas são locais e a rota de apoio urgente não apresenta compra.
+
+## Pedido de indexação em 8 de dezembro de 2026
+
+Inspeção feita na propriedade `https://www.alphamercurymentory.com.br/` do Search Console
+(não há propriedade de domínio para este site na conta).
+
+| URL | Estado | Pedido |
+| --- | --- | --- |
+| `/autor/kaoru-sasaki/` | Não está no Google; o Google não reconhece o URL (sem sitemap nem página de referência detectados) | Recusado: "A cota foi excedida" |
+| `/sobre/` | Não está no Google; o Google não reconhece o URL | Não pedido, por causa da cota |
+| `/` | Está no Google (indexada) | Não pedido, por causa da cota |
+
+Repita o pedido das duas primeiras URLs quando a cota diária voltar. A inspeção
+dizer que nenhum sitemap faz referência a elas pode indicar que o sitemap ainda
+não foi relido ou que elas não estão nele; vale conferir.
+
+## Rodada Ubersuggest em 8 de dezembro de 2026
+
+Volume e dificuldade das palavras, pelo Ubersuggest (Brasil, português), em
+[`seo-pesquisa/2026-12-08-ubersuggest.md`](seo-pesquisa/2026-12-08-ubersuggest.md).
+Guias novos: `/guias/divida-caducada/`, `/guias/financiar-carro-com-nome-sujo/`,
+`/guias/consorcio-com-nome-sujo/`, `/guias/abrir-mei-com-nome-sujo/` e
+`/guias/move-brasil-nome-sujo/`. Guias reescritos: `superendividamento` (decisão
+do STF de abril de 2026) e `score-baixo` (foco em "como aumentar o score").
+Guias retocados: `limpar-o-nome`, `desenrola-2026`, `nome-sujo-o-que-impede` e
+`quanto-tempo-o-nome-fica-sujo`. Este último ficou só com os prazos, e a dúvida
+"pode ser cobrada / vale a pena pagar" foi para `divida-caducada`, para as duas
+páginas não disputarem a mesma consulta. A home lista os novos temas em
+"Dúvidas mais buscadas".
