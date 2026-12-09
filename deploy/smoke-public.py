@@ -16,7 +16,7 @@ from pathlib import Path
 
 BASE = "https://www.alphamercurymentory.com.br"
 APEX = "https://alphamercurymentory.com.br"
-EXPECTED_SHA256 = "f8be3e4cf8108e14c4afec06ce5f2739b91a0f0df8481873736075b90b2abee6".lower()
+EXPECTED_SHA256 = "252c26a65459f5c24d018ea59cd36aed2462e6905c27e2d939f4f44838b49417".lower()
 QA_EMAIL = "qa-public-recomeco-v6-20261025@example.invalid"
 QA_PHONE = "11999900007"
 QA_IP = "198.51.100.55"

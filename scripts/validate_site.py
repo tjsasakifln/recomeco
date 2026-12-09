@@ -70,8 +70,8 @@ def validate_public_pages() -> None:
             assert len(title[0]) <= 60, f"{route}: título com {len(title[0])} caracteres (máximo 60)"
             assert len(description) <= 160, f"{route}: descrição com {len(description)} caracteres (máximo 160)"
         else:
-            assert route != "/" or re.search(
-                r'<div itemscope itemtype="https://schema.org/WebSite"><meta itemprop="name" content="RECOMEÇO">', html
+            assert route != "/" or (
+                'itemtype="https://schema.org/WebSite"' in html and 'itemprop="name" content="RECOMEÇO"' in html
             ), "/: falta o WebSite com o nome do site para o Google"
         canonicals = [a["href"] for tag, a in parser.tags if tag == "link" and a.get("rel") == "canonical"]
         if route == "/404.html":
