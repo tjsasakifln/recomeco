@@ -64,6 +64,15 @@ def validate_public_pages() -> None:
         description = meta.get("description", "")
         assert description and description not in descriptions, f"{route}: descrição ausente ou repetida"
         descriptions.add(description)
+        # O Google corta o título perto de 60 caracteres e a descrição perto de 160; o nome do
+        # site aparece na linha de cima do resultado, então o título não precisa repetir a marca.
+        if route not in ("/", "/404.html"):
+            assert len(title[0]) <= 60, f"{route}: título com {len(title[0])} caracteres (máximo 60)"
+            assert len(description) <= 160, f"{route}: descrição com {len(description)} caracteres (máximo 160)"
+        else:
+            assert route != "/" or re.search(
+                r'<div itemscope itemtype="https://schema.org/WebSite"><meta itemprop="name" content="RECOMEÇO">', html
+            ), "/: falta o WebSite com o nome do site para o Google"
         canonicals = [a["href"] for tag, a in parser.tags if tag == "link" and a.get("rel") == "canonical"]
         if route == "/404.html":
             assert "noindex" in meta.get("robots", "") and not canonicals
