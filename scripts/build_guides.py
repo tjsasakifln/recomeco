@@ -50,6 +50,7 @@ HUB_GROUPS = {
         'nome-limpo-sem-credito',
         'consultar-cpf-gratis',
         'registrato',
+        'conta-atrasada-no-serasa',
         'negativado-sem-aviso',
         'nome-negativado-indevidamente',
         'paguei-a-divida-e-o-nome-continua-sujo',
@@ -95,6 +96,7 @@ HUB_GROUPS = {
         'cpf-pendente-de-regularizacao',
         'ipva-atrasado',
         'multa-de-transito-atrasada',
+        'pedagio-free-flow-nao-paguei',
         'mei-atrasado',
     ),
     'Crédito com segurança': (
@@ -115,6 +117,7 @@ HUB_GROUPS = {
     'Golpes e cobrança abusiva': (
         'golpe-limpa-nome',
         'cartao-clonado',
+        'pix-errado',
         'boleto-falso',
         'cobranca-abusiva-ligacoes',
         'cobranca-indevida-devolucao-em-dobro',
@@ -126,6 +129,7 @@ HUB_GROUPS = {
     'Cobrança na Justiça': (
         'fui-processado-por-divida',
         'penhora-de-salario',
+        'divida-de-cartao-pode-penhorar-bens',
         'bloqueio-judicial-de-conta',
         'bolsa-familia-penhorado',
         'divida-pode-tomar-a-casa',
@@ -148,6 +152,14 @@ HUB_GROUPS = {
         'reserva-de-emergencia',
         'como-juntar-dinheiro-ganhando-pouco',
         'como-nao-se-endividar',
+    ),
+    'Salário e benefícios': (
+        'bolsa-familia-bloqueado',
+        'seguro-desemprego',
+        'rescisao',
+        'decimo-terceiro',
+        'abono-salarial',
+        'salario-maternidade',
     ),
 }
 
@@ -325,7 +337,7 @@ def render(page: dict, titles: dict[str, str], thumb: str) -> str:
   <main id="conteudo" class="wrap editorial" tabindex="-1">
     <nav class="breadcrumb" aria-label="Caminho da página"><ol itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="/"><span itemprop="name">Início</span></a><meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="/guias/"><span itemprop="name">Guias</span></a><meta itemprop="position" content="2"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><span itemprop="name" aria-current="page">{esc(page["crumb"])}</span><meta itemprop="position" content="3"></li></ol></nav>
     <article itemscope itemtype="https://schema.org/Article">
-      <link itemprop="mainEntityOfPage" href="{url}"><meta itemprop="datePublished" content="{page["published"]}"><meta itemprop="dateModified" content="{page["modified"]}"><link itemprop="image" href="{ORIGIN}/social-recomeco.jpg"><meta itemprop="inLanguage" content="pt-BR">
+      <link itemprop="mainEntityOfPage" href="{url}"><meta itemprop="datePublished" content="{page["published"]}"><meta itemprop="dateModified" content="{page["modified"]}"><link itemprop="image" href="{ORIGIN}/social-recomeco.jpg"><meta itemprop="inLanguage" content="pt-BR"><span itemprop="publisher" itemscope itemtype="https://schema.org/Organization"><meta itemprop="name" content="RECOMEÇO"><link itemprop="url" href="{ORIGIN}/"><link itemprop="logo" href="{ORIGIN}/logo-plantinha.svg"></span>
       <header class="intro"><p class="eyebrow">{esc(page["eyebrow"])} · Guia gratuito</p><h1 itemprop="headline">{esc(page["h1"])}</h1><p itemprop="description">{esc(page["lead"])}</p><p class="byline">Por <span itemprop="author" itemscope itemtype="https://schema.org/Person"><a itemprop="url" href="{AUTHOR_URL}"><span itemprop="name">Kaoru Sasaki</span></a></span>, autor do <a href="/#livro">livro RECOMEÇO</a>. Revisado em <time datetime="{page["modified"]}">{brazilian_date(page["modified"])}</time>.</p></header>
       <nav class="reading-links" aria-label="Neste guia"><strong>Neste guia</strong><ul>{reading}</ul></nav>
       <div class="copy" itemprop="articleBody">
