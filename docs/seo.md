@@ -21,7 +21,12 @@ o nome sujo impede, Registrato, score baixo, sair das dívidas ganhando pouco,
 dívida de cartão, superendividamento, planilha de dívidas e dívida com agiota.
 Cada um é um guia distinto, listado em `/guias/`.
 
-O sitemap contém as cinco URLs acima e todos os guias gerados. A página personalizada de erro retorna
+Veja a [matriz de buscas de 10/12](seo-pesquisa/2026-12-10-ubersuggest.md) para
+conferir os termos do Ubersuggest e seus destinos. Um mesmo guia pode responder
+a várias formas de fazer a mesma pergunta. As métricas são estimativas de procura,
+não uma lista exaustiva nem uma confirmação de indexação.
+
+O sitemap contém as URLs canônicas acima e todos os guias gerados. A página de erro retorna
 HTTP 404, tem `noindex` e fica fora do sitemap. O quiz, o caderno e a lista de
 espera são partes da home, não URLs canônicas separadas. Os guias são HTML
 estático com referências às fontes e não pedem cadastro.
@@ -31,7 +36,9 @@ estático com referências às fontes e não pedem cadastro.
 1. Confirme o resultado do workflow e o readback do manifesto. O
    `scripts/validate_site.py` confere links, CTAs, canonicals e sitemap antes
    da publicação. Em produção, confira HTTP 200, meta robots e cabeçalho
-   `X-Robots-Tag` das cinco URLs, além de robots.txt e sitemap.xml.
+   `X-Robots-Tag` de todas as URLs do sitemap. Rode a categoria SEO do Lighthouse
+   sobre o mesmo conjunto de URLs, sem incluir a página de erro. A nota técnica
+   não comprova indexação nem posição no Google.
 2. No [Search Console](https://search.google.com/search-console), use a
    propriedade do prefixo HTTPS com `www` ou a propriedade verificada do
    domínio. Envie `sitemap.xml` e confirme a leitura. A meta tag de verificação
