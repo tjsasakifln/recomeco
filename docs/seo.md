@@ -142,3 +142,26 @@ Guias retocados: `limpar-o-nome`, `desenrola-2026`, `nome-sujo-o-que-impede` e
 "pode ser cobrada / vale a pena pagar" foi para `divida-caducada`, para as duas
 páginas não disputarem a mesma consulta. A home lista os novos temas em
 "Dúvidas mais buscadas".
+
+### Indexação da rodada em 9 de dezembro de 2026
+
+Publicação em produção em 8/12 (CI `48074895162`). As 13 URLs alteradas
+respondem 200, com canonical próprio e sem `noindex`. IndexNow aceitou 12 URLs
+(HTTP 200). No Search Console (propriedade de prefixo), o sitemap foi reenviado
+em 9/12 e processado com 91 páginas (a leitura anterior, de 6/12, tinha 84).
+
+| URL | Estado na Inspeção de URL |
+| --- | --- |
+| `/guias/consorcio-com-nome-sujo/` | Indexada. Rastreada em 8/12 às 16:15, descoberta por link interno |
+| `/guias/move-brasil-nome-sujo/` | Indexada |
+| `/guias/financiar-carro-com-nome-sujo/` | Indexada |
+| `/guias/divida-caducada/` | Não está no Google; o Google não reconhece o URL |
+| `/guias/abrir-mei-com-nome-sujo/` | Não está no Google; o Google não reconhece o URL |
+| `/guias/superendividamento/` | Indexada, mas na versão antiga (último rastreamento em 5/12) |
+| `/guias/score-baixo/` | Indexada (versão a confirmar) |
+| `/guias/limpar-o-nome/` | Indexada (versão a confirmar) |
+| `/guias/desenrola-2026/` | Indexada (versão a confirmar) |
+
+O pedido de indexação foi recusado com "A cota foi excedida". Quando a cota
+voltar, peça nesta ordem: `divida-caducada`, `abrir-mei-com-nome-sujo`,
+`superendividamento`, `score-baixo`, `limpar-o-nome` e `desenrola-2026`.
