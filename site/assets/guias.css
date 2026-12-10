@@ -220,7 +220,7 @@ a { color: inherit; text-underline-offset: .19em; }
 .breadcrumb li + li::before { content: '/'; margin-inline-end: var(--space-2); }
 .editorial > article, .editorial > .related { max-width: var(--measure); margin-inline: auto; }
 .intro { padding: clamp(20px, 4.5vw, 48px); margin-bottom: var(--space-5); border: 1px solid var(--line); border-radius: var(--radius); background: var(--hero-wash); }
-.intro h1 { margin: 0 0 var(--space-2); font-size: clamp(2.15rem, 5.1vw, 4rem); letter-spacing: -.032em; }
+.intro h1 { margin: 0 0 var(--space-2); font-size: clamp(2.15rem, 5.1vw, 4rem); letter-spacing: -.032em; overflow-wrap: anywhere; }
 .intro > p:not(.eyebrow):not(.byline) { max-width: 62ch; margin-block: var(--space-3); font-size: 1.125rem; line-height: 1.52; }
 .intro > p:last-child { margin-bottom: 0; }
 .byline, .note { color: var(--muted); font-size: .875rem; line-height: 1.55; }

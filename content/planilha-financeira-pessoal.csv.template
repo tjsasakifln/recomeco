@@ -1,0 +1,12 @@
+Tipo;Categoria;Descrição;Valor (R$);Vencimento;Pago ou recebido?;Saldo da dívida (R$);Próximo passo
+Entrada;Renda principal;;;;;;
+Entrada;Outras rendas;;;;;;
+Saída;Moradia;;;;;;
+Saída;Alimentação;;;;;;
+Saída;Água, luz e gás;;;;;;
+Saída;Transporte;;;;;;
+Saída;Saúde;;;;;;
+Saída;Outros gastos;;;;;;
+Saída;Acordos e parcelas;;;;;;
+Dívida em aberto;Credor 1;;;;;;
+Dívida em aberto;Credor 2;;;;;;

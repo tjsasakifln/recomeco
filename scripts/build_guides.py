@@ -14,6 +14,7 @@ de ``git diff --exit-code -- site`` garante que o HTML publicado está em dia.
 """
 from __future__ import annotations
 
+import base64
 import html
 import json
 import re
@@ -46,6 +47,7 @@ HUB_GROUPS = {
         'quanto-tempo-o-nome-fica-sujo',
         'divida-caducada',
         'score-baixo',
+        'nome-limpo-sem-credito',
         'consultar-cpf-gratis',
         'registrato',
         'negativado-sem-aviso',
@@ -88,6 +90,7 @@ HUB_GROUPS = {
         'mensalidade-escolar-atrasada',
     ),
     'Dívida com o governo': (
+        'consultar-divida-ativa',
         'divida-ativa-da-uniao',
         'cpf-pendente-de-regularizacao',
         'ipva-atrasado',
@@ -111,11 +114,14 @@ HUB_GROUPS = {
     ),
     'Golpes e cobrança abusiva': (
         'golpe-limpa-nome',
+        'cartao-clonado',
         'boleto-falso',
         'cobranca-abusiva-ligacoes',
         'cobranca-indevida-devolucao-em-dobro',
         'reclamar-procon-consumidor-gov',
         'superendividamento',
+        'superendividamento-para-idosos',
+        'como-pedir-superendividamento',
     ),
     'Cobrança na Justiça': (
         'fui-processado-por-divida',
@@ -148,6 +154,30 @@ HUB_GROUPS = {
 
 def esc(value: str) -> str:
     return html.escape(value, quote=True)
+
+
+def with_budget_downloads(body: str) -> str:
+    # Os links funcionam sem JavaScript e não exigem mais tipos de arquivo no
+    # receptor de publicação. Nenhum download leva dados preenchidos pelo leitor.
+    formats = {
+        "csv": "text/csv;charset=utf-8",
+        "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "pdf": "application/pdf",
+    }
+    for extension, mime in formats.items():
+        filename = f"planilha-financeira-pessoal.{extension}"
+        marker = f'href="/{filename}"'
+        if marker not in body:
+            continue
+        source = CONTENT.parent / filename
+        if extension == "csv":
+            csv = source.with_suffix(".csv.template").read_text(encoding="utf-8")
+            payload = csv.replace("\n", "\r\n").encode("utf-8-sig")
+        else:
+            payload = source.read_bytes()
+        data = base64.b64encode(payload).decode("ascii")
+        body = body.replace(marker, f'href="data:{mime};base64,{data}" download="{filename}"')
+    return body
 
 
 def load_pages() -> list[dict]:
@@ -282,7 +312,7 @@ def render(page: dict, titles: dict[str, str], thumb: str) -> str:
   <meta name="twitter:image" content="{ORIGIN}/social-recomeco.jpg">
   <meta name="twitter:image:alt" content="RECOMEÇO, de Kaoru Sasaki. Um broto verde cresce no solo seco.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
-  <link rel="stylesheet" href="/guias.css?v=editorial-2">
+  <link rel="stylesheet" href="/guias.css?v=editorial-3">
 </head>
 <body>
   <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
@@ -299,7 +329,7 @@ def render(page: dict, titles: dict[str, str], thumb: str) -> str:
       <header class="intro"><p class="eyebrow">{esc(page["eyebrow"])} · Guia gratuito</p><h1 itemprop="headline">{esc(page["h1"])}</h1><p itemprop="description">{esc(page["lead"])}</p><p class="byline">Por <span itemprop="author" itemscope itemtype="https://schema.org/Person"><a itemprop="url" href="{AUTHOR_URL}"><span itemprop="name">Kaoru Sasaki</span></a></span>, autor do <a href="/#livro">livro RECOMEÇO</a>. Revisado em <time datetime="{page["modified"]}">{brazilian_date(page["modified"])}</time>.</p></header>
       <nav class="reading-links" aria-label="Neste guia"><strong>Neste guia</strong><ul>{reading}</ul></nav>
       <div class="copy" itemprop="articleBody">
-{with_mid_offer(page["body"], slug)}
+{with_mid_offer(with_budget_downloads(page["body"]), slug)}
       </div>
       <aside class="copy tool" aria-labelledby="tool-title"><h2 id="tool-title">Aplique o que acabou de ler</h2><p>{esc(tool["text"])}</p><a class="button secondary" href="{esc(tool["href"])}">{esc(tool["label"])}</a></aside>
       <aside class="purchase" aria-labelledby="buy-title"><div class="purchase-reading"><img class="offer-thumb cover-mini" src="{thumb}" width="96" height="144" alt="Capa do livro RECOMEÇO" loading="lazy" decoding="async"><div><p class="eyebrow">Para continuar no seu ritmo</p><h2 id="buy-title">Quer seguir com o livro?</h2><p>{esc(buy["text"])}</p></div></div><div class="purchase-actions"><p class="note">Livro digital · R$ 29,90 no Pix, boleto ou cartão.</p><a class="preview-link" href="/#amostra">Ler o trecho do capítulo 1</a><a class="button primary" data-checkout="pos_leitura" href="{CHECKOUT.format(slug=slug, pos='pos_leitura')}" referrerpolicy="no-referrer" aria-label="{esc(buy["label"])} na Kiwify">{esc(buy["label"])} <span class="extern" aria-hidden="true">↗</span></a></div></aside>

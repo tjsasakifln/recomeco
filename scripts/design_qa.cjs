@@ -385,6 +385,30 @@ async function main(){
 
     await check('runtime','Sem exceções no JavaScript do fluxo comum',async()=>{assert.deepEqual(errors,[]);return errors.length;});
 
+    if (!baseline) await check('budget-downloads','Modelos XLSX, PDF e CSV baixam sem JavaScript',async()=>{
+      const ctx=await browser.newContext({baseURL,javaScriptEnabled:false,acceptDownloads:true});
+      try {
+        const p=await ctx.newPage();await p.goto('/guias/planilha-de-dividas/');
+        const links=[['xlsx','Baixar a planilha para Excel (XLSX)'],['pdf','Baixar o modelo em PDF para imprimir'],['csv','Baixar a planilha financeira pessoal em CSV']];
+        for (const [ext,name] of links) {
+          const [download]=await Promise.all([p.waitForEvent('download'),p.getByRole('link',{name,exact:true}).click()]);
+          const filename=`planilha-financeira-pessoal.${ext}`;
+          assert.equal(download.suggestedFilename(),filename);
+          const target=path.join(site,'../content',filename);
+          const actual=readFileSync(await download.path());
+          if(ext==='csv') {
+            const template=readFileSync(target+'.template','utf8').replace(/\r?\n/g,'\r\n');
+            assert.equal(actual.toString('utf8'),'\ufeff'+template);
+            assert(template.trimEnd().split('\r\n').every(row=>row.split(';').length===8));
+          } else {
+            assert.deepEqual(actual,readFileSync(target));
+            assert.equal(actual.toString('ascii',0,ext==='pdf'?5:2),ext==='pdf'?'%PDF-':'PK');
+          }
+        }
+        return 'três downloads com nomes e conteúdo conferidos';
+      } finally {await ctx.close();}
+    });
+
     const auditCtx=await browser.newContext({baseURL,bypassCSP:true,reducedMotion:'reduce',viewport:{width:390,height:844}});
     const scan=await auditCtx.newPage();
     async function scanAxe(id,route,open){
