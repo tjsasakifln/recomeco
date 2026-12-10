@@ -142,3 +142,10 @@ Guias retocados: `limpar-o-nome`, `desenrola-2026`, `nome-sujo-o-que-impede` e
 "pode ser cobrada / vale a pena pagar" foi para `divida-caducada`, para as duas
 páginas não disputarem a mesma consulta. A home lista os novos temas em
 "Dúvidas mais buscadas".
+
+## Concorrência e guias de benefícios em 10 de dezembro de 2026
+
+Comparação com quem está à frente no Google, medidas aplicadas e dez guias novos em
+[`seo-pesquisa/2026-12-10-concorrencia.md`](seo-pesquisa/2026-12-10-concorrencia.md).
+Novo assunto no índice: "Salário e benefícios". As tabelas com valores de 2026
+precisam de revisão em janeiro de 2027.
