@@ -19,15 +19,19 @@ Esta direção usa a capa original, a plantinha, Newsreader e Manrope como eleme
 | Destinos | Compra: `<a>` Kiwify, nome contextual e alvo de pelo menos 44 px. Ação local: link para uma seção ou botão para abrir uma interface. Passo gratuito: guia, trecho ou ferramenta. Os links de compra conservam a atribuição e o `referrerpolicy`. |
 | Controles | Disclosure usa `<details>` e `<summary>`, texto de estado e +/− decorativo. Menu móvel usa `aria-expanded` e chevron; filtros usam `aria-pressed`; ferramentas usam tabs de desktop e select nativo em tela estreita. O foco usa `--focus` e `--focus-inverse`, com cores do sistema em alto contraste. |
 | Diálogos | `<dialog>` nativo com cabeçalho persistente, fechar com texto e alvo de 44 px, conteúdo rolável e ações no fim. Leitura foca o título; edição foca o primeiro campo. No Escape, fechar devolve foco ao controle de origem; destino interno recebe foco quando a ação navega. O exercício só abre por solicitação. |
-| Estado | Seleção, concluído e pendente têm texto ou forma além da cor. Callouts são neutros, aviso, sucesso e roteiro. A faixa de salvamento do caderno fica visível, e erros de envio conservam os valores já digitados. Fora o broto da abertura (ver Objetos 3D), a abertura e a troca de etapas são instantâneas; o aviso breve transita apenas opacidade e posição. `prefers-reduced-motion` desativa rolagem suave e transições. |
+| Estado | Seleção, concluído e pendente têm texto ou forma além da cor. Callouts são neutros, aviso, sucesso e roteiro. A faixa de salvamento do caderno fica visível, e erros de envio conservam os valores já digitados. A abertura e a troca de etapas são instantâneas; o aviso breve transita apenas opacidade e posição. `prefers-reduced-motion` desativa rolagem suave e transições. |
+
+## Abertura da home
+
+A abertura apresenta o problema, a compra e o trecho antes da imagem na ordem de leitura. Usa papel liso e a capa oficial frontal, com a legenda da edição digital. A capa é otimizada a partir de `design/3d/capa.webp` e embutida por `scripts/embed-brand.cjs`, sem moldura de aparelho, objetos decorativos ou movimento na abertura. O preço e a amostra devem estar legíveis já na primeira tela de 320×568 px.
 
 ## Objetos 3D (2026-12-10)
 
 O three.js roda só na nossa máquina: `design/3d/scenes.js`, renderizado por `LIB_3D=<pasta com three> npm run 3d`. O visitante recebe imagens prontas, embutidas no HTML por `scripts/embed-3d.cjs` (dentro de `npm run brand`). Nenhum JavaScript novo, nenhuma mudança na CSP nem no receptor do deploy.
 
-- **Onde:** abertura da home (o livro no celular e a muda da capa), cartão das ferramentas, as três partes do livro (broto, muda e planta) e a miniatura do livro na oferta da home e dos guias.
+- **Onde:** cartão das ferramentas, as três partes do livro (broto, muda e planta) e a miniatura do livro na oferta da home e dos guias.
 - **Orçamento: perda zero (decisão do dono).** Nenhuma página pode pesar mais, comprimida, do que pesava antes. Para caber, o ícone `apple-touch-icon` saiu do HTML da home e virou arquivo, e as imagens decorativas são AVIF (em navegador antigo elas somem sem marca). Capa e miniatura são WebP.
-- **Movimento:** só o broto da abertura cresce uma vez, em 0,9 s, com `transform`, e some com `prefers-reduced-motion`. Nada preso à rolagem, nenhum `filter` e nenhuma sombra no canal alfa: a sombra do chão é um gradiente em CSS.
+- **Movimento:** as imagens 3D em uso são estáticas. A sombra do chão é um gradiente em CSS.
 - **Armadilha medida:** encolher demais a imagem da abertura atrasa o primeiro texto, porque o navegador deixa de pintar enquanto espera por ela. Meça FCP e LCP contra a versão publicada antes de trocar.
 - **Cena nova na home:** `.o3d` fica acima do link que cobre o cartão das ferramentas, por isso `.tools-promo-art` tem `pointer-events: none`.
 
