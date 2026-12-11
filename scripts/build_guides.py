@@ -261,7 +261,7 @@ def design_problems(body: str, sections: list[tuple[str, str]]) -> list[str]:
 
 def cover_thumb() -> str:
     source = (SITE / "guias" / "negociar-dividas" / "index.html").read_text(encoding="utf-8")
-    match = re.search(r'<img class="offer-thumb cover-mini" src="(data:image/webp;base64,[^"]+)"', source)
+    match = re.search(r'<img src="(data:image/webp;base64,[^"]+)"[^>]*data-3d="livro"', source)
     if not match:
         raise SystemExit("Miniatura da capa não encontrada no guia de referência")
     return match.group(1)
@@ -324,7 +324,7 @@ def render(page: dict, titles: dict[str, str], thumb: str) -> str:
   <meta name="twitter:image" content="{ORIGIN}/social-recomeco.jpg">
   <meta name="twitter:image:alt" content="RECOMEÇO, de Kaoru Sasaki. Um broto verde cresce no solo seco.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
-  <link rel="stylesheet" href="/guias.css?v=editorial-3">
+  <link rel="stylesheet" href="/guias.css?v=editorial-4">
 </head>
 <body>
   <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
@@ -344,7 +344,7 @@ def render(page: dict, titles: dict[str, str], thumb: str) -> str:
 {with_mid_offer(with_budget_downloads(page["body"]), slug)}
       </div>
       <aside class="copy tool" aria-labelledby="tool-title"><h2 id="tool-title">Aplique o que acabou de ler</h2><p>{esc(tool["text"])}</p><a class="button secondary" href="{esc(tool["href"])}">{esc(tool["label"])}</a></aside>
-      <aside class="purchase" aria-labelledby="buy-title"><div class="purchase-reading"><img class="offer-thumb cover-mini" src="{thumb}" width="96" height="144" alt="Capa do livro RECOMEÇO" loading="lazy" decoding="async"><div><p class="eyebrow">Para continuar no seu ritmo</p><h2 id="buy-title">Quer seguir com o livro?</h2><p>{esc(buy["text"])}</p></div></div><div class="purchase-actions"><p class="note">Livro digital · R$ 29,90 no Pix, boleto ou cartão.</p><a class="preview-link" href="/#amostra">Ler o trecho do capítulo 1</a><a class="button primary" data-checkout="pos_leitura" href="{CHECKOUT.format(slug=slug, pos='pos_leitura')}" referrerpolicy="no-referrer" aria-label="{esc(buy["label"])} na Kiwify">{esc(buy["label"])} <span class="extern" aria-hidden="true">↗</span></a></div></aside>
+      <aside class="purchase" aria-labelledby="buy-title"><div class="purchase-reading"><img class="offer-thumb cover-mini livro-3d" src="{thumb}" width="126" height="189" alt="Capa do livro RECOMEÇO na tela de um celular" loading="lazy" decoding="async"><div><p class="eyebrow">Para continuar no seu ritmo</p><h2 id="buy-title">Quer seguir com o livro?</h2><p>{esc(buy["text"])}</p></div></div><div class="purchase-actions"><p class="note">Livro digital · R$ 29,90 no Pix, boleto ou cartão.</p><a class="preview-link" href="/#amostra">Ler o trecho do capítulo 1</a><a class="button primary" data-checkout="pos_leitura" href="{CHECKOUT.format(slug=slug, pos='pos_leitura')}" referrerpolicy="no-referrer" aria-label="{esc(buy["label"])} na Kiwify">{esc(buy["label"])} <span class="extern" aria-hidden="true">↗</span></a></div></aside>
       <p class="copy share-line"><a href="{whatsapp_share(page["h1"], url)}">Mandar este guia para alguém pelo WhatsApp <span class="extern" aria-hidden="true">↗</span></a></p>
       <section class="copy sources" aria-labelledby="sources-title"><h2 id="sources-title">Fontes para consulta</h2><ul>{sources}</ul><p>Conteúdo educacional, revisado na data acima. Regras e programas mudam: confirme nos canais oficiais. Se houver fraude, processo ou risco a um bem essencial, procure orientação adequada à sua situação.</p></section>
     </article>

@@ -11,7 +11,6 @@ const dataUri = (name, mime) =>
 let html = fs.readFileSync(htmlPath, 'utf8');
 const replacements = [
   ['icon', 'favicon.svg', 'image/svg+xml'],
-  ['apple-touch-icon', 'apple-touch-icon.png', 'image/png'],
 ];
 for (const [rel, file, mime] of replacements) {
   const expression = new RegExp(`(<link rel="${rel}"[^>]*href=")[^"]*(")`);

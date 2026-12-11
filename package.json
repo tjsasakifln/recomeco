@@ -4,9 +4,10 @@
   "version": "1.0.0",
   "description": "Site RECOMEÇO, lista de espera e operação de publicação.",
   "scripts": {
-    "brand": "node site/build-brand.cjs && node scripts/embed-brand.cjs",
+    "brand": "node site/build-brand.cjs && node scripts/embed-brand.cjs && node scripts/embed-3d.cjs",
     "validate": "python scripts/validate_site.py",
-    "test:design": "node scripts/design_qa.cjs"
+    "test:design": "node scripts/design_qa.cjs",
+    "3d": "node design/3d/render.mjs"
   },
   "devDependencies": {
     "axe-core": "4.14.0",
