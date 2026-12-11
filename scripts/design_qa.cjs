@@ -86,13 +86,31 @@ async function main(){
 
     await check('hero','Ação e preço no primeiro quadro móvel; capa íntegra no desktop',async()=>{
       const measured=[];
-      for(const [width,height] of [[320,568],[390,844],[1280,900]]){
+      for(const [width,height] of [[320,568],[360,740],[390,844],[1280,768]]){
         await page.setViewportSize({width,height}); await state(page,'/#inicio');
-        const m=await page.evaluate(()=>{const box=s=>document.querySelector(s).getBoundingClientRect(); const image=document.querySelector('.cover-shell img');return {h1:Math.round(box('h1').top),header:Math.round(box('.site-header').bottom),cta:Math.round(box('[data-checkout="hero"]').bottom),price:Math.round(box('.hero .purchase-note').bottom),cover:Math.round(box('.cover-shell').top),ratio:image.getBoundingClientRect().width/image.getBoundingClientRect().height};});
+        const m=await page.evaluate(async()=>{
+          const box=s=>document.querySelector(s).getBoundingClientRect();
+          const image=document.querySelector('.cover-shell img');
+          await image.decode();
+          const round=Math.round;
+          return {h1:round(box('h1').top),header:round(box('.site-header').bottom),cta:round(box('[data-checkout="hero"]').bottom),
+            sample:round(box('.hero [data-open-sample]').bottom),price:round(box('.hero .purchase-note').bottom),
+            cover:round(box('.cover-shell').top),coverBottom:round(box('.cover-shell').bottom),ratio:box('.cover-shell img').width/box('.cover-shell img').height,
+            editorial:image.hasAttribute('data-hero-cover'),images:document.querySelectorAll('.hero img').length,
+            brandEnd:round(box('.header-inner .brand strong').right),
+            headerBuyStart:round(box('.header-inner .mobile-buy').left)};
+        });
         measured.push({width,height,...m});
         assert(m.h1>=m.header,`H1 oculto pelo cabeçalho em ${width}`);
         assert(m.cta<=height,`CTA fora do primeiro quadro em ${width}`);
-        if(!baseline) { assert(m.price<=height,`Preço fora do primeiro quadro em ${width}`); assert(Math.abs(m.ratio-2/3)<.01,`Capa distorcida em ${width}`); }
+        if(!baseline) {
+          assert(m.price<=height && m.sample<=height,`Preço ou trecho fora do primeiro quadro em ${width}`);
+          assert(m.editorial && m.images===1,`A abertura deve exibir apenas a capa editorial em ${width}`);
+          assert(Math.abs(m.ratio-2/3)<.01,`Capa distorcida em ${width}`);
+          if(width<=390) assert(m.brandEnd<=m.headerBuyStart,`A compra do cabeçalho cobre a marca em ${width}`);
+          if(width<760) assert(m.cover>=m.price,`Capa aparece antes da oferta em ${width}`);
+          else assert(m.coverBottom<=height,`Capa fora do primeiro quadro em ${width}`);
+        }
       }
       return measured;
     });
