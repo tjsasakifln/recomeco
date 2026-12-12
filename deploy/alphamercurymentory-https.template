@@ -79,6 +79,18 @@ server {
     location = /healthz { return 404; }
     location /api/ { return 404; }
     location ~ /\. { deny all; }
+    # Vídeos dos guias: ficam fora dos releases (o deploy do CI só leva HTML e
+    # marca), em pasta fixa instalada à mão. Só MP4 e JPG; o resto é 404.
+    # Range e MIME vêm do Nginx; expires não usa add_header, os cabeçalhos de
+    # segurança acima continuam valendo.
+    location ^~ /videos/ {
+        location ~ ^/videos/[a-z0-9-]+\.(?:mp4|jpg)$ {
+            root /var/www/recomeco/media;
+            expires 30d;
+            try_files $uri =404;
+        }
+        return 404;
+    }
     # Browser cache for static assets. expires does not use add_header, so the
     # security headers above are still inherited here.
     location ~* \.(?:css|svg|ico|png|jpg)$ {

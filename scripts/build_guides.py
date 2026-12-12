@@ -33,6 +33,25 @@ AUTHOR_URL = "/autor/kaoru-sasaki/"
 FOOTER_NAV = ('<a href="/">Início</a><a href="/guias/">Guias gratuitos</a><a href="/#livro">O livro</a>'
               '<a href="/autor/kaoru-sasaki/">O autor</a><a href="/sobre/">Como os guias são feitos</a>'
               '<a href="/#contato">Ajuda e contato</a><a href="/#mentoria">Mentoria</a>')
+# Vídeos dos guias: os MP4 ficam na VPS em /var/www/recomeco/media/videos/ (fora
+# dos releases do CI) e são servidos em /videos/<slug>.mp4, com capa <slug>.jpg.
+VIDEOS = json.loads((ROOT / "content" / "videos.json").read_text(encoding="utf-8"))
+
+
+def video_block(slug: str) -> str:
+    v = VIDEOS.get(slug)
+    if not v:
+        return ""
+    name, poster, src = esc(v["title"]), f"/videos/{slug}.jpg", f"/videos/{slug}.mp4"
+    return (f'<figure class="guide-video" itemprop="video" itemscope itemtype="https://schema.org/VideoObject">'
+            f'<video controls preload="none" playsinline width="1920" height="1080" poster="{poster}" aria-label="Vídeo: {name}">'
+            f'<source src="{src}" type="video/mp4"></video>'
+            f'<figcaption><strong>Este guia em vídeo</strong> · {v["minutes"]} min, narrado e com legendas</figcaption>'
+            f'<meta itemprop="name" content="{name}"><meta itemprop="description" content="{esc(v["description"])}">'
+            f'<link itemprop="thumbnailUrl" href="{ORIGIN}{poster}"><link itemprop="contentUrl" href="{ORIGIN}{src}">'
+            f'<meta itemprop="uploadDate" content="{v["uploaded"]}"><meta itemprop="duration" content="{v["duration"]}"></figure>\n      ')
+
+
 REQUIRED = {"title", "description", "h1", "crumb", "eyebrow", "lead", "published", "modified", "intent",
             "tool", "buy", "sources", "related"}
 
@@ -384,7 +403,7 @@ def render(page: dict, titles: dict[str, str], thumb: str, pages: list[dict]) ->
   <meta name="twitter:image" content="{ORIGIN}/social-recomeco.jpg">
   <meta name="twitter:image:alt" content="RECOMEÇO, de Kaoru Sasaki. Um broto verde cresce no solo seco.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
-  <link rel="stylesheet" href="/guias.css?v=editorial-4">
+  <link rel="stylesheet" href="/guias.css?v=editorial-5">
 </head>
 <body>
   <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
@@ -399,7 +418,7 @@ def render(page: dict, titles: dict[str, str], thumb: str, pages: list[dict]) ->
     <article itemscope itemtype="https://schema.org/Article">
       <link itemprop="mainEntityOfPage" href="{url}"><meta itemprop="datePublished" content="{page["published"]}"><meta itemprop="dateModified" content="{page["modified"]}"><link itemprop="image" href="{ORIGIN}/social-recomeco.jpg"><meta itemprop="inLanguage" content="pt-BR"><span itemprop="publisher" itemscope itemtype="https://schema.org/Organization"><meta itemprop="name" content="RECOMEÇO"><link itemprop="url" href="{ORIGIN}/"><link itemprop="logo" href="{ORIGIN}/logo-plantinha.svg"></span>
       <header class="intro"><p class="eyebrow">{esc(page["eyebrow"])} · Guia gratuito</p><h1 itemprop="headline">{esc(page["h1"])}</h1><p itemprop="description">{esc(page["lead"])}</p><p class="byline">Por <span itemprop="author" itemscope itemtype="https://schema.org/Person"><a itemprop="url" href="{AUTHOR_URL}"><span itemprop="name">Kaoru Sasaki</span></a></span>, autor do <a href="/#livro">livro RECOMEÇO</a>. Revisado em <time datetime="{page["modified"]}">{brazilian_date(page["modified"])}</time>.</p></header>
-      <nav class="reading-links" aria-label="Neste guia"><strong>Neste guia</strong><ul>{reading}</ul></nav>
+      {video_block(slug)}<nav class="reading-links" aria-label="Neste guia"><strong>Neste guia</strong><ul>{reading}</ul></nav>
       <div class="copy" itemprop="articleBody">
 {with_mid_offer(with_budget_downloads(page["body"]), slug, page["h1"])}
       </div>
