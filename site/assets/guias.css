@@ -317,3 +317,4 @@ a { color: inherit; text-underline-offset: .19em; }
 .editorial .sources { max-width:none; margin-block-start:calc(var(--space-5) * 1.5); }
 .guide-card { border-color:var(--line-subtle); }
 .guide-example { border-inline-start-color:var(--line-emphasis); }
+.guide-video{margin:1.5rem 0 2rem}.guide-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:var(--forest-deep);border-radius:12px}.guide-video figcaption{margin-top:.6rem;font-size:.92rem;color:var(--muted)}

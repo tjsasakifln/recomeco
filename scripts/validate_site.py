@@ -11,6 +11,11 @@ import xml.etree.ElementTree as ET
 from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
+import json as _json
+
+# Mídia servida pela VPS em /videos/, instalada à mão fora dos releases do CI.
+MEDIA = {f"/videos/{slug}.{ext}" for slug in _json.loads(
+    (Path(__file__).resolve().parents[1] / "content" / "videos.json").read_text(encoding="utf-8")) for ext in ("mp4", "jpg")}
 from urllib.parse import parse_qs, unquote, urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -205,6 +210,8 @@ def validate_public_pages() -> None:
             if target is None:
                 continue
             path, fragment = target
+            if path in MEDIA:  # vídeos e capas ficam na VPS, fora do release (content/videos.json)
+                continue
             assert path in pages or path.lstrip("/") in FILES, f"{route}: link sem arquivo publicado: {href}"
             if fragment and path in pages:
                 assert any(a.get("id") == fragment for _, a in pages[path]), f"{route}: âncora inválida: {href}"
