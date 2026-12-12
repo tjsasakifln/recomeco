@@ -403,7 +403,7 @@ def render(page: dict, titles: dict[str, str], thumb: str, pages: list[dict]) ->
   <meta name="twitter:image" content="{ORIGIN}/social-recomeco.jpg">
   <meta name="twitter:image:alt" content="RECOMEÇO, de Kaoru Sasaki. Um broto verde cresce no solo seco.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
-  <link rel="stylesheet" href="/guias.css?v=editorial-5">
+  <link rel="stylesheet" href="/guias.css?v=editorial-6">
 </head>
 <body>
   <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
