@@ -164,6 +164,64 @@ HUB_GROUPS = {
 }
 
 
+# Clusters de tema: cada guia aponta para o guia principal do tema e para a página do livro;
+# o guia principal lista todos os guias do tema. Guia sem tema explícito cai em "dívidas",
+# exceto os de benefício e de programa social, que não tratam de dívida.
+BOOK_ROUTE = "/#livro"
+CLUSTERS = {
+    'score': ('score e nome sujo', '/guias/score-baixo/', (
+        'limpar-o-nome', 'nome-sujo-o-que-impede', 'quanto-tempo-o-nome-fica-sujo', 'divida-caducada',
+        'nome-limpo-sem-credito', 'consultar-cpf-gratis', 'conta-atrasada-no-serasa', 'negativado-sem-aviso',
+        'nome-negativado-indevidamente', 'paguei-a-divida-e-o-nome-continua-sujo', 'cancelar-protesto-cartorio',
+        'abrir-mei-com-nome-sujo', 'emprestimo-para-negativado', 'cartao-de-credito-para-negativado',
+        'conta-digital-para-negativado', 'financiar-carro-com-nome-sujo', 'move-brasil-nome-sujo',
+        'consorcio-com-nome-sujo',
+    )),
+    'registrato': ('Registrato e Banco Central', '/guias/registrato/', (
+        'valores-a-receber', 'cpf-usado-por-outra-pessoa', 'portabilidade-de-credito',
+        'consignado-indevido-inss', 'bloqueio-consignado-inss',
+    )),
+    'desenrola': ('Desenrola e acordos de dívida', '/guias/desenrola-2026/', (
+        'serasa-limpa-nome-como-funciona', 'feirao-limpa-nome', 'acordo-certo-e-confiavel', 'golpe-limpa-nome',
+        'parcelar-divida-ou-pagar-a-vista', 'acordo-atrasado', 'carta-de-quitacao', 'pagar-divida-com-fgts',
+        'divida-vendida-empresa-de-cobranca', 'divida-fies',
+    )),
+    'divida': ('dívidas', '/guias/organizar-dividas/', ()),  # membros: os demais guias, menos NO_CLUSTER
+}
+NO_CLUSTER = set(HUB_GROUPS['Salário e benefícios']) | {'gas-do-povo', 'tarifa-social-de-energia-eletrica'}
+
+
+def cluster_of(slug: str) -> str | None:
+    if slug in NO_CLUSTER:
+        return None
+    for key, (_label, hub, members) in CLUSTERS.items():
+        if slug in members or hub == f"/guias/{slug}/":
+            return key
+    return 'divida'
+
+
+def cluster_links(slug: str, titles: dict[str, str], pages: list[dict], taken: set[str]) -> tuple[list[str], list[str], str]:
+    """Itens de "Continue pelos guias" que ligam o guia ao tema (no início) e ao livro (no fim) e, no guia
+    principal, a lista do tema. Não repete o guia principal se ele já está entre os relacionados."""
+    key = cluster_of(slug)
+    book = ('<li><span class="related-intent">O caminho inteiro, do inventário ao acordo cumprido</span>'
+            f'<a href="{BOOK_ROUTE}">Conhecer o livro RECOMEÇO</a></li>')
+    if key is None:
+        return [], [book], ""
+    label, hub, members = CLUSTERS[key]
+    route = f"/guias/{slug}/"
+    if route != hub:
+        if hub in taken:
+            return [], [book], ""
+        return [f'<li><span class="related-intent">Guia principal sobre {esc(label)}</span><a href="{hub}">{esc(titles[hub])}</a></li>'], [book], ""
+    if not members:
+        members = tuple(p["slug"] for p in pages if cluster_of(p["slug"]) == key and f"/guias/{p['slug']}/" != hub)
+    items = "".join(f'<li><a href="/guias/{m}/">{esc(titles[f"/guias/{m}/"])}</a></li>' for m in members)
+    block = (f'<section class="copy related" aria-labelledby="tema-title"><h2 id="tema-title">Todos os guias sobre {esc(label)}</h2>'
+             f'<p>Este é o guia principal do tema. Escolha abaixo a sua situação.</p><ul>{items}</ul></section>')
+    return [], [book], block
+
+
 def esc(value: str) -> str:
     return html.escape(value, quote=True)
 
@@ -277,7 +335,7 @@ def titles_by_route(pages: list[dict]) -> dict[str, str]:
     return titles
 
 
-def render(page: dict, titles: dict[str, str], thumb: str) -> str:
+def render(page: dict, titles: dict[str, str], thumb: str, pages: list[dict]) -> str:
     slug, url = page["slug"], f"{ORIGIN}/guias/{page['slug']}/"
     title, description = esc(page["title"]), esc(page["description"])
     reading = "".join(f'<li><a href="#{sid}">{re.sub(r"^[0-9]+[.] ", "", h2)}</a></li>' for sid, h2 in page["sections"])
@@ -299,6 +357,8 @@ def render(page: dict, titles: dict[str, str], thumb: str) -> str:
     siblings = [f"/guias/{s}/" for s in group[start + 1:] + group[:start]]
     for route in [r for r in siblings if r not in taken][:3]:
         related.append(f'<li><span class="related-intent">Também em {esc(page["eyebrow"])}</span><a href="{route}">{esc(titles[route])}</a></li>')
+    lead, tail, cluster_block = cluster_links(slug, titles, pages, {route for _, route in page["related"]})
+    related = lead + related + tail
     return f"""<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -341,14 +401,14 @@ def render(page: dict, titles: dict[str, str], thumb: str) -> str:
       <header class="intro"><p class="eyebrow">{esc(page["eyebrow"])} · Guia gratuito</p><h1 itemprop="headline">{esc(page["h1"])}</h1><p itemprop="description">{esc(page["lead"])}</p><p class="byline">Por <span itemprop="author" itemscope itemtype="https://schema.org/Person"><a itemprop="url" href="{AUTHOR_URL}"><span itemprop="name">Kaoru Sasaki</span></a></span>, autor do <a href="/#livro">livro RECOMEÇO</a>. Revisado em <time datetime="{page["modified"]}">{brazilian_date(page["modified"])}</time>.</p></header>
       <nav class="reading-links" aria-label="Neste guia"><strong>Neste guia</strong><ul>{reading}</ul></nav>
       <div class="copy" itemprop="articleBody">
-{with_mid_offer(with_budget_downloads(page["body"]), slug)}
+{with_mid_offer(with_budget_downloads(page["body"]), slug, page["h1"])}
       </div>
       <aside class="copy tool" aria-labelledby="tool-title"><h2 id="tool-title">Aplique o que acabou de ler</h2><p>{esc(tool["text"])}</p><a class="button secondary" href="{esc(tool["href"])}">{esc(tool["label"])}</a></aside>
       <aside class="purchase" aria-labelledby="buy-title"><div class="purchase-reading"><img class="offer-thumb cover-mini livro-3d" src="{thumb}" width="126" height="189" alt="Capa do livro RECOMEÇO na tela de um celular" loading="lazy" decoding="async"><div><p class="eyebrow">Para continuar no seu ritmo</p><h2 id="buy-title">Quer seguir com o livro?</h2><p>{esc(buy["text"])}</p></div></div><div class="purchase-actions"><p class="note">Livro digital · R$ 29,90 no Pix, boleto ou cartão.</p><a class="preview-link" href="/#amostra">Ler o trecho do capítulo 1</a><a class="button primary" data-checkout="pos_leitura" href="{CHECKOUT.format(slug=slug, pos='pos_leitura')}" referrerpolicy="no-referrer" aria-label="{esc(buy["label"])} na Kiwify">{esc(buy["label"])} <span class="extern" aria-hidden="true">↗</span></a></div></aside>
       <p class="copy share-line"><a href="{whatsapp_share(page["h1"], url)}">Mandar este guia para alguém pelo WhatsApp <span class="extern" aria-hidden="true">↗</span></a></p>
       <section class="copy sources" aria-labelledby="sources-title"><h2 id="sources-title">Fontes para consulta</h2><ul>{sources}</ul><p>Conteúdo educacional, revisado na data acima. Regras e programas mudam: confirme nos canais oficiais. Se houver fraude, processo ou risco a um bem essencial, procure orientação adequada à sua situação.</p></section>
     </article>
-    <section class="copy related" aria-labelledby="related-title"><h2 id="related-title">Continue pelos guias gratuitos</h2><ul>{"".join(related)}</ul></section>
+    <section class="copy related" aria-labelledby="related-title"><h2 id="related-title">Continue pelos guias gratuitos</h2><ul>{"".join(related)}</ul></section>{cluster_block}
   </main>
   <footer class="wrap footer"><div><a class="footer-mark" href="/" aria-label="RECOMEÇO, página inicial"><img src="/logo-plantinha.svg" width="23" height="28" alt=""><strong>RECOMEÇO</strong></a><p class="footer-disclaimer">Kaoru Sasaki · Primeira edição digital · Conteúdo educacional.</p></div><nav aria-label="Rodapé">{FOOTER_NAV}</nav></footer>
 </body>
@@ -358,25 +418,61 @@ def render(page: dict, titles: dict[str, str], thumb: str) -> str:
 
 MID_OFFER = (
     '<aside class="guide-example mid-offer" aria-label="Sobre o livro RECOMEÇO"><h3>Este guia resolve uma dúvida. O livro mostra o caminho inteiro.</h3>'
-    '<p>São 12 capítulos curtos para ler no celular: pôr as dívidas no papel, descobrir qual vem primeiro, saber quanto dá para pagar, '
-    'negociar sem aceitar no impulso e levar o acordo até a última parcela, mesmo com renda que muda. Livro digital, R$ 29,90 no Pix, boleto ou cartão.</p>'
-    '<p><a data-checkout="meio_guia" href="{href}" referrerpolicy="no-referrer" aria-label="Comprar o livro RECOMEÇO na Kiwify">Comprar o livro <span class="extern" aria-hidden="true">↗</span></a>'
-    ' · <a href="/#amostra">Ler antes o trecho do capítulo 1</a></p></aside>'
+    '<p>Por <strong>R$ 29,90</strong>, no Pix, boleto ou cartão, você recebe no e-mail o livro digital RECOMEÇO: 12 capítulos curtos para ler no celular. '
+    'Eles ensinam a pôr as dívidas no papel, descobrir qual vem primeiro, saber quanto dá para pagar, negociar sem aceitar no impulso '
+    'e levar o acordo até a última parcela, mesmo com renda que muda.</p>'
+    '<p><a data-checkout="meio_guia" href="{href}" referrerpolicy="no-referrer" aria-label="Comprar o livro por R$ 29,90 na Kiwify">Comprar o livro por R$ 29,90 <span class="extern" aria-hidden="true">↗</span></a>'
+    ' · <a href="/#amostra">Ler antes o trecho do capítulo 1</a></p>'
+    '<p>Ainda não vai comprar? Guarde este guia gratuito no seu WhatsApp para ler com calma: '
+    '<a href="{whatsapp}">mandar o guia para o meu WhatsApp <span class="extern" aria-hidden="true">↗</span></a>.</p></aside>'
 )
+MID_START, MID_END = "<!-- oferta-meio:inicio -->", "<!-- oferta-meio:fim -->"
 
 
-def with_mid_offer(body: str, slug: str) -> str:
+def mid_offer(slug: str, h1: str) -> str:
+    url = f"{ORIGIN}/guias/{slug}/"
+    return MID_OFFER.format(href=CHECKOUT.format(slug=slug, pos="meio_guia"), whatsapp=whatsapp_share(h1, url, "Guia gratuito do RECOMEÇO, para ler depois"))
+
+
+def with_mid_offer(body: str, slug: str, h1: str) -> str:
     """Põe a oferta do livro depois da segunda seção, onde a leitora já recebeu ajuda e ainda está lendo."""
     parts = body.split("</section>")
     if len(parts) < 4:
         raise SystemExit(f"{slug}: poucas seções para a oferta do meio")
-    offer = MID_OFFER.format(href=CHECKOUT.format(slug=slug, pos="meio_guia"))
-    return "</section>".join(parts[:2]) + "</section>\n        " + offer + "</section>".join(parts[2:])
+    return "</section>".join(parts[:2]) + "</section>\n        " + mid_offer(slug, h1) + "</section>".join(parts[2:])
 
 
-def whatsapp_share(h1: str, url: str) -> str:
+# Guias escritos à mão recebem a mesma oferta do meio e os mesmos links de tema, entre marcadores.
+MANUAL_GUIDES = ("organizar-dividas", "negociar-dividas", "acordo-cabe-no-orcamento")
+THEME_START, THEME_END = "<!-- tema:inicio -->", "<!-- tema:fim -->"
+
+
+def refresh_manual(slug: str, titles: dict[str, str], pages: list[dict]) -> None:
+    path = SITE / "guias" / slug / "index.html"
+    source = path.read_text(encoding="utf-8")
+    h1 = re.search(r'<h1[^>]*>(.*?)</h1>', source, re.S).group(1)
+    offer = MID_START + mid_offer(slug, html.unescape(re.sub(r"<[^>]+>", "", h1))) + MID_END
+    if MID_START in source:
+        source = re.sub(re.escape(MID_START) + r".*?" + re.escape(MID_END), lambda _m: offer, source, flags=re.S)
+    else:
+        body = source.index('itemprop="articleBody"')
+        first = source.index("</section>", body)
+        second = source.index("</section>", first + 1) + len("</section>")
+        source = source[:second] + "\n        " + offer + source[second:]
+    source = re.sub(re.escape(THEME_START) + r".*?" + re.escape(THEME_END), "", source, flags=re.S)
+    related = re.search(r'<h2 id="related-title">Continue pelos guias gratuitos</h2><ul>(.*?)</ul>', source, re.S)
+    if not related:
+        raise SystemExit(f"{slug}: seção de guias relacionados não encontrada")
+    lead, tail, _block = cluster_links(slug, titles, pages, set(re.findall(r'href="([^"]+)"', related.group(1))))
+    wrap = lambda items: THEME_START + "".join(items) + THEME_END if items else ""
+    source = source[:related.start(1)] + wrap(lead) + related.group(1) + wrap(tail) + source[related.end(1):]
+    write(path, source)
+
+
+def whatsapp_share(h1: str, url: str, prefix: str = "") -> str:
     from urllib.parse import quote
-    return esc("https://wa.me/?text=" + quote(f"{h1}: {url}", safe=""))
+    text = f"{prefix}: {h1}: {url}" if prefix else f"{h1}: {url}"
+    return esc("https://wa.me/?text=" + quote(text, safe=""))
 
 
 MONTHS = ("janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro")
@@ -441,9 +537,20 @@ def write(path: Path, content: str) -> None:
 def main() -> None:
     pages = load_pages()
     titles = titles_by_route(pages)
+    slugs = {p["slug"] for p in pages}
+    seen: set[str] = set()
+    for key, (_label, hub, members) in CLUSTERS.items():
+        if hub not in titles:
+            raise SystemExit(f"CLUSTERS[{key}]: guia principal desconhecido {hub}")
+        unknown, repeated = set(members) - slugs, set(members) & seen
+        if unknown or repeated or set(members) & NO_CLUSTER:
+            raise SystemExit(f"CLUSTERS[{key}]: guias inexistentes {sorted(unknown)}, repetidos {sorted(repeated)} ou sem tema")
+        seen |= set(members)
     thumb = cover_thumb()
     for page in pages:
-        write(SITE / "guias" / page["slug"] / "index.html", render(page, titles, thumb))
+        write(SITE / "guias" / page["slug"] / "index.html", render(page, titles, thumb, pages))
+    for slug in MANUAL_GUIDES:
+        refresh_manual(slug, titles, pages)
     hub_path = SITE / "guias" / "index.html"
     hub = hub_path.read_text(encoding="utf-8")
     block = render_hub(pages)
