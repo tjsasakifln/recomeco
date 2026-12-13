@@ -4,34 +4,96 @@
     "description": "Pagou a dívida, o nome saiu do Serasa… e voltou? Não é azar: é a ordem errada. Os 6 passos na ordem certa, o teste do “mês fraco” que evita a parcela impossível e os 10 segundos antes do Pix que separam acordo de golpe.",
     "duration": "PT7M6S",
     "minutes": 7,
-    "uploaded": "2026-12-12"
+    "uploaded": "2026-12-12",
+    "guide": "limpar-o-nome",
+    "vertical": false,
+    "page": "video-limpar-o-nome",
+    "seo_title": "Vídeo: como limpar o nome em 2026, na ordem certa",
+    "seo_description": "Vídeo de 7 minutos com os 6 passos para limpar o nome na ordem certa, o teste do mês fraco e como não cair em golpe no acordo. Com transcrição."
   },
   "divida-caducada": {
     "title": "Dívida caduca em 5 anos? O que ninguém te conta (e o acordo que reinicia tudo)",
     "description": "Dívida “caduca” em 5 anos? Existem três prazos diferentes, e um acordo mal feito reinicia tudo. Veja o que realmente muda depois de 5 anos, o que continua valendo e quando vale (ou não) pagar.",
     "duration": "PT6M50S",
     "minutes": 7,
-    "uploaded": "2026-12-12"
+    "uploaded": "2026-12-12",
+    "guide": "divida-caducada",
+    "vertical": false,
+    "page": "video-divida-caducada",
+    "seo_title": "Vídeo: dívida caduca em 5 anos? Os três prazos",
+    "seo_description": "Vídeo de 7 minutos sobre os três prazos da dívida que caduca, o acordo que reinicia a contagem e quando vale ou não pagar. Com transcrição."
   },
   "superendividamento": {
     "title": "Lei do Superendividamento: como fazer TODAS as dívidas caberem no seu salário",
     "description": "A Lei do Superendividamento (Lei 14.181) existe para quem não consegue pagar as dívidas sem faltar o básico. Veja o teste dos 4 sinais, o que entra e o que fica de fora, onde pedir de graça e o golpe de quem cobra para “te colocar na lei”.",
     "duration": "PT6M29S",
     "minutes": 6,
-    "uploaded": "2026-12-12"
+    "uploaded": "2026-12-12",
+    "guide": "superendividamento",
+    "vertical": false,
+    "page": "video-superendividamento",
+    "seo_title": "Vídeo: Lei do Superendividamento, como pedir de graça",
+    "seo_description": "Vídeo de 6 minutos sobre a Lei 14.181: o teste dos 4 sinais, o que entra no plano, onde pedir de graça e o golpe de quem cobra. Com transcrição."
   },
   "sair-das-dividas-ganhando-pouco": {
     "title": "Como sair das dívidas ganhando pouco: comece ANTES de negociar",
     "description": "Ganha pouco e as dívidas não fecham? Antes de negociar, monte o orçamento do mês fraco. O método RECOMEÇO passo a passo, com exemplo em reais, para sair das dívidas sem trocar uma conta por outra.",
     "duration": "PT5M18S",
     "minutes": 5,
-    "uploaded": "2026-12-12"
+    "uploaded": "2026-12-12",
+    "guide": "sair-das-dividas-ganhando-pouco",
+    "vertical": false,
+    "page": "video-sair-das-dividas-ganhando-pouco",
+    "seo_title": "Vídeo: como sair das dívidas ganhando pouco",
+    "seo_description": "Vídeo de 5 minutos: monte o orçamento do mês fraco antes de negociar e saia das dívidas sem trocar uma conta por outra. Com transcrição."
   },
   "score-baixo": {
     "title": "Score baixo mesmo com nome limpo? O que realmente faz subir (e o que é golpe)",
     "description": "Nome limpo e score baixo? Veja o que realmente pesa no score, quanto tempo leva para subir, os 7 passos na ordem certa e por que “score 900 em 21 dias” é promessa de golpe.",
     "duration": "PT5M37S",
     "minutes": 6,
-    "uploaded": "2026-12-12"
+    "uploaded": "2026-12-12",
+    "guide": "score-baixo",
+    "vertical": false,
+    "page": "video-score-baixo",
+    "seo_title": "Vídeo: score baixo com nome limpo, o que faz subir",
+    "seo_description": "Vídeo de 6 minutos: o que pesa no score, quanto tempo leva para subir, os 7 passos na ordem certa e o golpe do score 900. Com transcrição."
+  },
+  "short-score": {
+    "title": "Score caiu do nada? Veja o motivo e 3 passos para subir",
+    "description": "Seu score caiu do nada? Quase sempre há um motivo, e dá para consultar de graça. O vídeo mostra o que derruba a nota, três passos para subir e o golpe do score 900 em 7 dias.",
+    "duration": "PT36S",
+    "length": "36 segundos",
+    "uploaded": "2026-12-13",
+    "guide": "score-baixo",
+    "vertical": true,
+    "page": "video-score-caiu-do-nada",
+    "seo_title": "Vídeo curto: score caiu do nada? Veja o motivo",
+    "seo_description": "Vídeo de 36 segundos: o que derruba o score, três passos para subir e o golpe do score 900 em 7 dias. Com transcrição."
+  },
+  "short-limpar-o-nome": {
+    "title": "Como limpar o nome no Serasa, na Boa Vista e no SPC: não comece pagando",
+    "description": "Quer limpar o nome no Serasa? Então não comece pagando. Consulte o CPF de graça na Serasa, na Boa Vista e no SPC, confira a dívida, proteja o básico e veja quem recebe antes de pagar.",
+    "duration": "PT39S",
+    "length": "39 segundos",
+    "uploaded": "2026-12-13",
+    "guide": "limpar-o-nome",
+    "vertical": true,
+    "page": "video-limpar-o-nome-no-serasa",
+    "seo_title": "Vídeo curto: limpar o nome no Serasa sem começar pagando",
+    "seo_description": "Vídeo de 39 segundos: consulte o CPF de graça na Serasa, na Boa Vista e no SPC, confira a dívida e veja quem recebe antes de pagar."
+  },
+  "short-abono-salarial": {
+    "title": "Abono salarial 2026: quem tem direito e como consultar",
+    "description": "O abono salarial paga até R$ 1.621, e o prazo acaba em 30 de dezembro de 2026. É para quem trabalhou em 2024. Veja quem tem direito, como consultar na Carteira de Trabalho Digital e como não cair no golpe do link do PIS.",
+    "duration": "PT50S",
+    "length": "50 segundos",
+    "uploaded": "2026-12-13",
+    "expires": "2026-12-30",
+    "guide": "abono-salarial",
+    "vertical": true,
+    "page": "video-abono-salarial-2026",
+    "seo_title": "Vídeo curto: abono salarial 2026, prazo até 30/12",
+    "seo_description": "Vídeo de 50 segundos: quem tem direito ao abono salarial de 2026, até R$ 1.621, como consultar na Carteira de Trabalho Digital e o golpe do link do PIS."
   }
 }

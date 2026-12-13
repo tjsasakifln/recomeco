@@ -32,24 +32,194 @@ MANUAL_URLS = ("/", "/guias/", "/guias/organizar-dividas/", "/guias/negociar-div
 AUTHOR_URL = "/autor/kaoru-sasaki/"
 FOOTER_NAV = ('<a href="/">Início</a><a href="/guias/">Guias gratuitos</a><a href="/#livro">O livro</a>'
               '<a href="/autor/kaoru-sasaki/">O autor</a><a href="/sobre/">Como os guias são feitos</a>'
-              '<a href="/#contato">Ajuda e contato</a><a href="/#mentoria">Mentoria</a>')
-# Vídeos dos guias: os MP4 ficam na VPS em /var/www/recomeco/media/videos/ (fora
-# dos releases do CI) e são servidos em /videos/<slug>.mp4, com capa <slug>.jpg.
+              '<a href="/#contato">Ajuda e contato</a><a href="/#mentoria">Mentoria</a><a href="/guias/videos/">Vídeos</a>')
+# Vídeos: os MP4 ficam na VPS em /var/www/recomeco/media/videos/ (fora dos
+# releases do CI) e são servidos em /videos/<chave>.mp4, com capa <chave>.jpg.
+# Cada vídeo tem página própria em /guias/<page>/, com o vídeo como conteúdo
+# principal e a transcrição de content/transcricoes/<chave>.txt; o guia de
+# "guide" mostra o vídeo (o horizontal, se houver) e aponta para essas páginas.
 VIDEOS = json.loads((ROOT / "content" / "videos.json").read_text(encoding="utf-8"))
+TRANSCRIPTS = ROOT / "content" / "transcricoes"
+VIDEO_HUB = "videos"
+
+
+def video_length(v: dict) -> str:
+    return v.get("length") or f'{v["minutes"]} min'
+
+
+def guide_videos(slug: str) -> list[tuple[str, dict]]:
+    """Vídeos de um guia, o horizontal (completo) antes dos curtos."""
+    return sorted(((k, v) for k, v in VIDEOS.items() if v["guide"] == slug), key=lambda kv: kv[1]["vertical"])
+
+
+def video_player(key: str, v: dict, preload: str = "none") -> str:
+    name = esc(v["title"])
+    size = 'width="1080" height="1920" style="aspect-ratio:9/16;width:min(100%,340px);margin-inline:auto"' if v["vertical"] else 'width="1920" height="1080"'
+    return (f'<video controls preload="{preload}" playsinline {size} poster="/videos/{key}.jpg" aria-label="Vídeo: {name}">'
+            f'<source src="/videos/{key}.mp4" type="video/mp4"></video>')
+
+
+def video_meta(key: str, v: dict) -> str:
+    """Propriedades de VideoObject que o Google pede: nome, descrição, capa, arquivo, data e duração."""
+    expires = f'<meta itemprop="expires" content="{v["expires"]}T23:59:59-03:00">' if v.get("expires") else ""
+    return (f'<meta itemprop="name" content="{esc(v["title"])}"><meta itemprop="description" content="{esc(v["description"])}">'
+            f'<link itemprop="thumbnailUrl" href="{ORIGIN}/videos/{key}.jpg"><link itemprop="contentUrl" href="{ORIGIN}/videos/{key}.mp4">'
+            f'<link itemprop="url" href="{ORIGIN}/guias/{v["page"]}/">'
+            f'<meta itemprop="uploadDate" content="{v["uploaded"]}T12:00:00-03:00"><meta itemprop="duration" content="{v["duration"]}">{expires}')
 
 
 def video_block(slug: str) -> str:
-    v = VIDEOS.get(slug)
-    if not v:
+    videos = guide_videos(slug)
+    if not videos:
         return ""
-    name, poster, src = esc(v["title"]), f"/videos/{slug}.jpg", f"/videos/{slug}.mp4"
+    key, v = videos[0]
+    kind = "vídeo curto, narrado" if v["vertical"] else "narrado e com legendas"
+    links = [f'<a href="/guias/{v["page"]}/">página do vídeo, com transcrição</a>']
+    links += [f'<a href="/guias/{o["page"]}/">versão curta, em {video_length(o)}</a>' for _k, o in videos[1:]]
     return (f'<figure class="guide-video" itemprop="video" itemscope itemtype="https://schema.org/VideoObject">'
-            f'<video controls preload="none" playsinline width="1920" height="1080" poster="{poster}" aria-label="Vídeo: {name}">'
-            f'<source src="{src}" type="video/mp4"></video>'
-            f'<figcaption><strong>Este guia em vídeo</strong> · {v["minutes"]} min, narrado e com legendas</figcaption>'
-            f'<meta itemprop="name" content="{name}"><meta itemprop="description" content="{esc(v["description"])}">'
-            f'<link itemprop="thumbnailUrl" href="{ORIGIN}{poster}"><link itemprop="contentUrl" href="{ORIGIN}{src}">'
-            f'<meta itemprop="uploadDate" content="{v["uploaded"]}"><meta itemprop="duration" content="{v["duration"]}"></figure>\n      ')
+            f'{video_player(key, v)}'
+            f'<figcaption><strong>Este guia em vídeo</strong> · {video_length(v)}, {kind} · {" · ".join(links)}</figcaption>'
+            f'{video_meta(key, v)}</figure>\n      ')
+
+
+def transcript_html(key: str) -> str:
+    text = (TRANSCRIPTS / f"{key}.txt").read_text(encoding="utf-8")
+    return "".join(f"<p>{esc(p.strip())}</p>" for p in text.split("\n\n") if p.strip())
+
+
+def shell(*, slug: str, url: str, title: str, description: str, og_type: str,
+          crumbs: list[tuple[str, str | None]], body: str) -> str:
+    """Casca das páginas de vídeo: a mesma cabeça, cabeçalho, migalhas e rodapé dos guias."""
+    title, description = esc(title), esc(description)
+    items = "".join(
+        f'<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">'
+        + (f'<a itemprop="item" href="{href}"><span itemprop="name">{esc(label)}</span></a>' if href
+           else f'<span itemprop="name" aria-current="page">{esc(label)}</span>')
+        + f'<meta itemprop="position" content="{n}"></li>'
+        for n, (label, href) in enumerate(crumbs, start=1))
+    return f"""<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#183624">
+  <title>{title}</title>
+  <meta name="description" content="{description}">
+  <link rel="canonical" href="{url}">
+  <meta property="og:type" content="{og_type}">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="RECOMEÇO">
+  <meta property="og:title" content="{title}">
+  <meta property="og:description" content="{description}">
+  <meta property="og:url" content="{url}">
+  <meta property="og:image" content="{ORIGIN}/social-recomeco.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="RECOMEÇO, de Kaoru Sasaki. Um broto verde cresce no solo seco.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{title}">
+  <meta name="twitter:description" content="{description}">
+  <meta name="twitter:image" content="{ORIGIN}/social-recomeco.jpg">
+  <meta name="twitter:image:alt" content="RECOMEÇO, de Kaoru Sasaki. Um broto verde cresce no solo seco.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="/guias.css?v=editorial-6">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+  <header class="site-head site-chrome">
+    <div class="wrap masthead masthead-inner">
+      <a class="brand" href="/" aria-label="RECOMEÇO, página inicial"><span class="brand-mark" aria-hidden="true"><img src="/logo-plantinha.svg" width="34" height="41" alt=""></span><span><strong>RECOMEÇO</strong><small>livro digital</small></span></a>
+      <nav aria-label="Navegação principal"><a href="/guias/">Guias</a><a href="/#livro">O livro</a><a class="guide-nav-buy" data-checkout="menu" href="{CHECKOUT.format(slug=slug, pos='menu')}" referrerpolicy="no-referrer" aria-label="Comprar livro na Kiwify">Comprar livro <span class="extern" aria-hidden="true">↗</span></a></nav>
+    </div>
+  </header>
+  <main id="conteudo" class="wrap editorial" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Caminho da página"><ol itemscope itemtype="https://schema.org/BreadcrumbList">{items}</ol></nav>
+{body}
+  </main>
+  <footer class="wrap footer"><div><a class="footer-mark" href="/" aria-label="RECOMEÇO, página inicial"><img src="/logo-plantinha.svg" width="23" height="28" alt=""><strong>RECOMEÇO</strong></a><p class="footer-disclaimer">Kaoru Sasaki · Primeira edição digital · Conteúdo educacional.</p></div><nav aria-label="Rodapé">{FOOTER_NAV}</nav></footer>
+</body>
+</html>
+"""
+
+
+def article_meta(url: str, published: str, modified: str) -> str:
+    return (f'<link itemprop="mainEntityOfPage" href="{url}"><meta itemprop="datePublished" content="{published}"><meta itemprop="dateModified" content="{modified}">'
+            f'<link itemprop="image" href="{ORIGIN}/social-recomeco.jpg"><meta itemprop="inLanguage" content="pt-BR">'
+            f'<span itemprop="publisher" itemscope itemtype="https://schema.org/Organization"><meta itemprop="name" content="RECOMEÇO"><link itemprop="url" href="{ORIGIN}/"><link itemprop="logo" href="{ORIGIN}/logo-plantinha.svg"></span>')
+
+
+def book_aside(slug: str, thumb: str, text: str) -> str:
+    return (f'<aside class="purchase" aria-labelledby="buy-title"><div class="purchase-reading"><img class="offer-thumb cover-mini livro-3d" src="{thumb}" width="126" height="189" alt="Capa do livro RECOMEÇO na tela de um celular" loading="lazy" decoding="async">'
+            f'<div><p class="eyebrow">Para continuar no seu ritmo</p><h2 id="buy-title">Quer seguir com o livro?</h2><p>{esc(text)}</p></div></div>'
+            f'<div class="purchase-actions"><p class="note">Livro digital · R$ 29,90 no Pix, boleto ou cartão.</p><a class="preview-link" href="/#amostra">Ler o trecho do capítulo 1</a>'
+            f'<a class="button primary" data-checkout="pos_video" href="{CHECKOUT.format(slug=slug, pos="pos_video")}" referrerpolicy="no-referrer" aria-label="Comprar o livro RECOMEÇO na Kiwify">Comprar o livro <span class="extern" aria-hidden="true">↗</span></a></div></aside>')
+
+
+BOOK_TEXT = ("O livro RECOMEÇO leva o que o vídeo mostra até o fim: 12 capítulos curtos para pôr as dívidas no papel, "
+             "decidir a ordem, negociar sem aceitar no impulso e manter o acordo, mesmo com renda que muda.")
+
+
+def render_watch(key: str, v: dict, titles: dict[str, str], thumb: str) -> str:
+    slug, url = v["page"], f"{ORIGIN}/guias/{v['page']}/"
+    guide = f"/guias/{v['guide']}/"
+    if guide not in titles:
+        raise SystemExit(f"vídeo {key}: guia desconhecido {guide}")
+    kind = "Vídeo curto" if v["vertical"] else "Vídeo"
+    expires = (f'<p class="note">O prazo deste vídeo vale até {brazilian_date(v["expires"])}. Depois disso, confira as regras novas no guia.</p>'
+               if v.get("expires") else "")
+    others = "".join(f'<li><span class="related-intent">{"Vídeo curto" if o["vertical"] else "Vídeo"} · {video_length(o)}</span>'
+                     f'<a href="/guias/{o["page"]}/">{esc(o["title"])}</a></li>'
+                     for k, o in VIDEOS.items() if k != key)
+    body = f"""    <article itemscope itemtype="https://schema.org/Article">
+      {article_meta(url, v["uploaded"], v["uploaded"])}
+      <header class="intro"><p class="eyebrow">{kind} · {video_length(v)} · Com transcrição</p><h1 itemprop="headline">{esc(v["title"])}</h1></header>
+      <figure class="guide-video" itemprop="video" itemscope itemtype="https://schema.org/VideoObject">{video_player(key, v, "metadata")}<figcaption><strong>{kind}</strong> · {video_length(v)}, narrado · a transcrição completa está logo abaixo</figcaption>{video_meta(key, v)}</figure>
+      <div class="copy"><p itemprop="description">{esc(v["description"])}</p><p class="byline">Por <span itemprop="author" itemscope itemtype="https://schema.org/Person"><a itemprop="url" href="{AUTHOR_URL}"><span itemprop="name">Kaoru Sasaki</span></a></span>, autor do <a href="/#livro">livro RECOMEÇO</a>. Publicado em <time datetime="{v["uploaded"]}">{brazilian_date(v["uploaded"])}</time>.</p></div>
+      {expires}<aside class="copy tool" aria-labelledby="guide-title"><h2 id="guide-title">Quer ler com calma?</h2><p>O guia gratuito traz o passo a passo completo, com exemplos, prazos e as fontes oficiais.</p><a class="button secondary" href="{guide}">Ler o guia: {esc(titles[guide])}</a></aside>
+      <section class="copy" aria-labelledby="transcricao"><h2 id="transcricao">Transcrição do vídeo</h2><div itemprop="articleBody">{transcript_html(key)}</div></section>
+      {book_aside(slug, thumb, BOOK_TEXT)}
+      <p class="copy share-line"><a href="{whatsapp_share(v["title"], url)}">Mandar este vídeo para alguém pelo WhatsApp <span class="extern" aria-hidden="true">↗</span></a></p>
+    </article>
+    <section class="copy related" aria-labelledby="related-title"><h2 id="related-title">Outros vídeos</h2><ul>{others}<li><span class="related-intent">Todos os vídeos</span><a href="/guias/{VIDEO_HUB}/">Ver a lista completa de vídeos</a></li></ul></section>"""
+    return shell(slug=slug, url=url, title=v["seo_title"], description=v["seo_description"], og_type="video.other",
+                 crumbs=[("Início", "/"), ("Guias", "/guias/"), ("Vídeos", f"/guias/{VIDEO_HUB}/"), (v["title"], None)], body=body)
+
+
+def video_hub_modified() -> str:
+    return max(v["uploaded"] for v in VIDEOS.values())
+
+
+def render_video_hub(titles: dict[str, str], thumb: str) -> str:
+    url, modified = f"{ORIGIN}/guias/{VIDEO_HUB}/", video_hub_modified()
+    published = min(v["uploaded"] for v in VIDEOS.values())
+    cards = []
+    for group, vertical in (("Vídeos completos", False), ("Vídeos curtos", True)):
+        items = "".join(
+            f'<article class="guide-card"><p class="eyebrow">{video_length(v)}</p>'
+            f'<h3><a href="/guias/{v["page"]}/">{esc(v["title"])}</a></h3><p>{esc(v["description"])}</p>'
+            f'<p><a href="/guias/{v["guide"]}/">Guia: {esc(titles["/guias/" + v["guide"] + "/"])}</a></p></article>'
+            for v in VIDEOS.values() if v["vertical"] == vertical)
+        gid = "completos" if not vertical else "curtos"
+        cards.append(f'<section class="copy" aria-labelledby="{gid}"><h2 id="{gid}">{group}</h2></section><div class="guide-grid">{items}</div>')
+    body = f"""    <article itemscope itemtype="https://schema.org/Article">
+      {article_meta(url, published, modified)}
+      <header class="intro"><p class="eyebrow">Vídeos · Com transcrição</p><h1 itemprop="headline">Vídeos sobre dívidas, nome sujo e direitos</h1><p itemprop="description">Prefere ouvir a ler? Cada vídeo responde uma dúvida, tem a transcrição completa e o guia gratuito ao lado, para consultar depois.</p><p class="byline">Por <span itemprop="author" itemscope itemtype="https://schema.org/Person"><a itemprop="url" href="{AUTHOR_URL}"><span itemprop="name">Kaoru Sasaki</span></a></span>, autor do <a href="/#livro">livro RECOMEÇO</a>. Atualizado em <time datetime="{modified}">{brazilian_date(modified)}</time>.</p></header>
+      <div itemprop="articleBody">{"".join(cards)}</div>
+      {book_aside(VIDEO_HUB, thumb, BOOK_TEXT)}
+    </article>"""
+    return shell(slug=VIDEO_HUB, url=url, title="Vídeos do RECOMEÇO: dívidas, score e direitos",
+                 description="Vídeos curtos e completos sobre limpar o nome, dívida caducada, score, superendividamento e abono, cada um com transcrição e o guia gratuito.",
+                 og_type="website",
+                 crumbs=[("Início", "/"), ("Guias", "/guias/"), ("Vídeos", None)], body=body)
+
+
+def sitemap_video(key: str, v: dict) -> str:
+    seconds = sum(int(n) * (60 if unit == "M" else 1) for n, unit in re.findall(r"(\d+)([MS])", v["duration"]))
+    expires = f"<video:expiration_date>{v['expires']}T23:59:59-03:00</video:expiration_date>" if v.get("expires") else ""
+    return (f"<video:video><video:thumbnail_loc>{ORIGIN}/videos/{key}.jpg</video:thumbnail_loc>"
+            f"<video:title>{esc(v['title'])}</video:title><video:description>{esc(v['description'])}</video:description>"
+            f"<video:content_loc>{ORIGIN}/videos/{key}.mp4</video:content_loc><video:duration>{seconds}</video:duration>"
+            f"{expires}<video:publication_date>{v['uploaded']}T12:00:00-03:00</video:publication_date></video:video>")
 
 
 REQUIRED = {"title", "description", "h1", "crumb", "eyebrow", "lead", "published", "modified", "intent",
@@ -522,6 +692,7 @@ def render_hub(pages: list[dict]) -> str:
                      f'<div class="guide-grid">{"".join(cards)}</div>')
     return (f'{HUB_START}<section class="copy" aria-labelledby="mais-guias"><h2 id="mais-guias">Mais guias por assunto</h2>'
             f'<p>Respostas diretas para as dúvidas mais buscadas sobre nome sujo, dívidas, contas atrasadas, acordos e direitos. Escolha o assunto:</p>'
+            f'<p>Prefere assistir? <a href="/guias/{VIDEO_HUB}/">Veja os vídeos, com transcrição</a>.</p>'
             f'<ul>{"".join(toc)}</ul></section>'
             f'{"".join(parts)}{HUB_END}')
 
@@ -529,12 +700,16 @@ def render_hub(pages: list[dict]) -> str:
 def render_sitemap(pages: list[dict]) -> str:
     current = (SITE / "sitemap.xml").read_text(encoding="utf-8")
     lastmods = dict(re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", current))
-    lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">']
     for route in MANUAL_URLS:
         loc = ORIGIN + route
         lines.append(f"  <url><loc>{loc}</loc><lastmod>{manual_lastmod(route) or lastmods[loc]}</lastmod></url>")
     for p in pages:
         lines.append(f"  <url><loc>{ORIGIN}/guias/{p['slug']}/</loc><lastmod>{p['modified']}</lastmod></url>")
+    lines.append(f"  <url><loc>{ORIGIN}/guias/{VIDEO_HUB}/</loc><lastmod>{video_hub_modified()}</lastmod></url>")
+    for key, v in VIDEOS.items():
+        lines.append(f"  <url><loc>{ORIGIN}/guias/{v['page']}/</loc><lastmod>{v['uploaded']}</lastmod>{sitemap_video(key, v)}</url>")
     lines.append("</urlset>")
     return "\n".join(lines) + "\n"
 
@@ -568,6 +743,12 @@ def main() -> None:
     thumb = cover_thumb()
     for page in pages:
         write(SITE / "guias" / page["slug"] / "index.html", render(page, titles, thumb, pages))
+    pages_taken = slugs | {r.strip("/").split("/")[-1] for r in titles}
+    for key, v in VIDEOS.items():
+        if v["page"] in pages_taken or not (TRANSCRIPTS / f"{key}.txt").is_file():
+            raise SystemExit(f"vídeo {key}: página {v['page']} já usada ou transcrição ausente")
+        write(SITE / "guias" / v["page"] / "index.html", render_watch(key, v, titles, thumb))
+    write(SITE / "guias" / VIDEO_HUB / "index.html", render_video_hub(titles, thumb))
     for slug in MANUAL_GUIDES:
         refresh_manual(slug, titles, pages)
     hub_path = SITE / "guias" / "index.html"
