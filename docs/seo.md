@@ -149,3 +149,10 @@ Comparação com quem está à frente no Google, medidas aplicadas e dez guias n
 [`seo-pesquisa/2026-12-10-concorrencia.md`](seo-pesquisa/2026-12-10-concorrencia.md).
 Novo assunto no índice: "Salário e benefícios". As tabelas com valores de 2026
 precisam de revisão em janeiro de 2027.
+
+## Dez guias novos em 22 de dezembro de 2026
+
+Temas cruzados entre vidIQ e Ubersuggest, divisão de assuntos e fatos que vencem em
+[`seo-pesquisa/2026-12-22-vidiq-ubersuggest.md`](seo-pesquisa/2026-12-22-vidiq-ubersuggest.md).
+Vinte guias antigos ganharam link no texto para os novos, e a home recebeu cinco links em
+"Dúvidas mais buscadas". Rever os valores de 2027 assim que o decreto do salário mínimo sair.
