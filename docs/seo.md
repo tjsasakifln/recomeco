@@ -155,4 +155,4 @@ precisam de revisão em janeiro de 2027.
 Temas cruzados entre vidIQ e Ubersuggest, divisão de assuntos e fatos que vencem em
 [`seo-pesquisa/2026-12-22-vidiq-ubersuggest.md`](seo-pesquisa/2026-12-22-vidiq-ubersuggest.md).
 Vinte guias antigos ganharam link no texto para os novos, e a home recebeu cinco links em
-"Dúvidas mais buscadas". Rever os valores de 2027 assim que o decreto do salário mínimo sair.
+"Dúvidas mais buscadas".

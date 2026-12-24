@@ -33,7 +33,7 @@ para prescrição intercorrente e hipossuficiência.
 
 | Fato | Onde | Quando rever |
 | --- | --- | --- |
-| Limites do Juizado com salário mínimo de R$ 1.621; 2027 previsto em R$ 1.743, sem decreto na data | `pequenas-causas` | Assim que o decreto sair |
+| Salário mínimo de R$ 1.743 desde 1º/1/2027 (Decreto 13.219/2026); textos ainda mostram também 2026 | `pequenas-causas` e outros sete guias | Janeiro de 2027: tirar os valores de 2026 e atualizar as faixas do seguro-desemprego |
 | Fim da MP 1.331/2025 em 1º de junho de 2026, sem nova liberação | `fgts-bloqueado` (título cita 2026) | Janeiro de 2027 e a cada nova medida |
 | ADC 80 do STF (3/9/2026) e Lei 15.498/2026: presunção até R$ 5 mil | `declaracao-de-hipossuficiencia` | Publicação do acórdão e mudança da faixa do IR |
 | IN INSS 138/2022, artigo 12, versão de 19/5/2026 | `seguro-prestamista` | A cada alteração da norma |
