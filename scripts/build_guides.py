@@ -76,6 +76,8 @@ def video_block(slug: str) -> str:
     kind = "vídeo curto, narrado" if v["vertical"] else "narrado e com legendas"
     links = [f'<a href="/guias/{v["page"]}/">página do vídeo, com transcrição</a>']
     links += [f'<a href="/guias/{o["page"]}/">versão curta, em {video_length(o)}</a>' for _k, o in videos[1:]]
+    if v.get("expires"):
+        links.append(f'o que o vídeo diz vale até {brazilian_date(v["expires"])}; as regras novas estão no texto')
     return (f'<figure class="guide-video" itemprop="video" itemscope itemtype="https://schema.org/VideoObject">'
             f'{video_player(key, v)}'
             f'<figcaption><strong>Este guia em vídeo</strong> · {video_length(v)}, {kind} · {" · ".join(links)}</figcaption>'
@@ -103,6 +105,7 @@ def shell(*, slug: str, url: str, title: str, description: str, og_type: str,
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#183624">
+  <meta name="robots" content="max-image-preview:large">
   <title>{title}</title>
   <meta name="description" content="{description}">
   <link rel="canonical" href="{url}">
@@ -151,7 +154,7 @@ def article_meta(url: str, published: str, modified: str) -> str:
 def book_aside(slug: str, thumb: str, text: str) -> str:
     return (f'<aside class="purchase" aria-labelledby="buy-title"><div class="purchase-reading"><img class="offer-thumb cover-mini livro-3d" src="{thumb}" width="126" height="189" alt="Capa do livro RECOMEÇO na tela de um celular" loading="lazy" decoding="async">'
             f'<div><p class="eyebrow">Para continuar no seu ritmo</p><h2 id="buy-title">Quer seguir com o livro?</h2><p>{esc(text)}</p></div></div>'
-            f'<div class="purchase-actions"><p class="note">Livro digital · R$ 29,90 no Pix, boleto ou cartão.</p><a class="preview-link" href="/#amostra">Ler o trecho do capítulo 1</a>'
+            f'<div class="purchase-actions"><p class="note">Livro digital · R$ 29,90 no Pix, boleto ou cartão.</p><a class="preview-link" href="/#amostra">Ver uma ideia do capítulo 1</a>'
             f'<a class="button primary" data-checkout="pos_video" href="{CHECKOUT.format(slug=slug, pos="pos_video")}" referrerpolicy="no-referrer" aria-label="Comprar o livro RECOMEÇO na Kiwify">Comprar o livro <span class="extern" aria-hidden="true">↗</span></a></div></aside>')
 
 
@@ -564,6 +567,7 @@ def render(page: dict, titles: dict[str, str], thumb: str, pages: list[dict]) ->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#183624">
+  <meta name="robots" content="max-image-preview:large">
   <title>{title}</title>
   <meta name="description" content="{description}">
   <link rel="canonical" href="{url}">
@@ -600,10 +604,10 @@ def render(page: dict, titles: dict[str, str], thumb: str, pages: list[dict]) ->
       <header class="intro"><p class="eyebrow">{esc(page["eyebrow"])} · Guia gratuito</p><h1 itemprop="headline">{esc(page["h1"])}</h1><p itemprop="description">{esc(page["lead"])}</p><p class="byline">Por <span itemprop="author" itemscope itemtype="https://schema.org/Person"><a itemprop="url" href="{AUTHOR_URL}"><span itemprop="name">Kaoru Sasaki</span></a></span>, autor do <a href="/#livro">livro RECOMEÇO</a>. Revisado em <time datetime="{page["modified"]}">{brazilian_date(page["modified"])}</time>.</p></header>
       {video_block(slug)}<nav class="reading-links" aria-label="Neste guia"><strong>Neste guia</strong><ul>{reading}</ul></nav>
       <div class="copy" itemprop="articleBody">
-{with_mid_offer(with_budget_downloads(page["body"]), slug, page["h1"])}
+{with_mid_offer(page)}
       </div>
       <aside class="copy tool" aria-labelledby="tool-title"><h2 id="tool-title">Aplique o que acabou de ler</h2><p>{esc(tool["text"])}</p><a class="button secondary" href="{esc(tool["href"])}">{esc(tool["label"])}</a></aside>
-      <aside class="purchase" aria-labelledby="buy-title"><div class="purchase-reading"><img class="offer-thumb cover-mini livro-3d" src="{thumb}" width="126" height="189" alt="Capa do livro RECOMEÇO na tela de um celular" loading="lazy" decoding="async"><div><p class="eyebrow">Para continuar no seu ritmo</p><h2 id="buy-title">Quer seguir com o livro?</h2><p>{esc(buy["text"])}</p></div></div><div class="purchase-actions"><p class="note">Livro digital · R$ 29,90 no Pix, boleto ou cartão.</p><a class="preview-link" href="/#amostra">Ler o trecho do capítulo 1</a><a class="button primary" data-checkout="pos_leitura" href="{CHECKOUT.format(slug=slug, pos='pos_leitura')}" referrerpolicy="no-referrer" aria-label="{esc(buy["label"])} na Kiwify">{esc(buy["label"])} <span class="extern" aria-hidden="true">↗</span></a></div></aside>
+      <aside class="purchase" aria-labelledby="buy-title"><div class="purchase-reading"><img class="offer-thumb cover-mini livro-3d" src="{thumb}" width="126" height="189" alt="Capa do livro RECOMEÇO na tela de um celular" loading="lazy" decoding="async"><div><p class="eyebrow">Para continuar no seu ritmo</p><h2 id="buy-title">Quer seguir com o livro?</h2><p>{esc(BOOK_END if page.get("oferta_meio", True) else buy["text"])}</p></div></div><div class="purchase-actions"><p class="note">Livro digital · R$ 29,90 no Pix, boleto ou cartão.</p><a class="preview-link" href="/#amostra">Ver uma ideia do capítulo 1</a><a class="button primary" data-checkout="pos_leitura" href="{CHECKOUT.format(slug=slug, pos='pos_leitura')}" referrerpolicy="no-referrer" aria-label="{esc(buy["label"])} na Kiwify">{esc(buy["label"])} <span class="extern" aria-hidden="true">↗</span></a></div></aside>
       <p class="copy share-line"><a href="{whatsapp_share(page["h1"], url)}">Mandar este guia para alguém pelo WhatsApp <span class="extern" aria-hidden="true">↗</span></a></p>
       <section class="copy sources" aria-labelledby="sources-title"><h2 id="sources-title">Fontes para consulta</h2><ul>{sources}</ul><p>Conteúdo educacional, revisado na data acima. Regras e programas mudam: confirme nos canais oficiais. Se houver fraude, processo ou risco a um bem essencial, procure orientação adequada à sua situação.</p></section>
     </article>
@@ -615,34 +619,61 @@ def render(page: dict, titles: dict[str, str], thumb: str, pages: list[dict]) ->
 """
 
 
+# O texto da oferta do meio é o "buy.text" de cada guia. O bloco do fim usa BOOK_END, para a frase não se repetir na página.
 MID_OFFER = (
-    '<aside class="guide-example mid-offer" aria-label="Sobre o livro RECOMEÇO"><h3>Este guia resolve uma dúvida. O livro mostra o caminho inteiro.</h3>'
-    '<p>Por <strong>R$ 29,90</strong>, no Pix, boleto ou cartão, você recebe no e-mail o livro digital RECOMEÇO: 12 capítulos curtos para ler no celular. '
-    'Eles ensinam a pôr as dívidas no papel, descobrir qual vem primeiro, saber quanto dá para pagar, negociar sem aceitar no impulso '
-    'e levar o acordo até a última parcela, mesmo com renda que muda.</p>'
-    '<p><a data-checkout="meio_guia" href="{href}" referrerpolicy="no-referrer" aria-label="Comprar o livro por R$ 29,90 na Kiwify">Comprar o livro por R$ 29,90 <span class="extern" aria-hidden="true">↗</span></a>'
-    ' · <a href="/#amostra">Ler antes o trecho do capítulo 1</a></p>'
-    '<p>Ainda não vai comprar? Guarde este guia gratuito no seu WhatsApp para ler com calma: '
-    '<a href="{whatsapp}">mandar o guia para o meu WhatsApp <span class="extern" aria-hidden="true">↗</span></a>.</p></aside>'
+    '<aside class="guide-example mid-offer" aria-label="Sobre o livro RECOMEÇO"><h3>Quer ir além desta dúvida?</h3>'
+    '<p>{text}</p>'
+    '<p>São 12 capítulos curtos para ler no celular. Custa <strong>R$ 29,90</strong> no Pix, boleto ou cartão, e o livro chega no seu e-mail.</p>'
+    '<p><a class="button primary" data-checkout="meio_guia" href="{href}" referrerpolicy="no-referrer" aria-label="Comprar o livro por R$ 29,90 na Kiwify">Comprar o livro por R$ 29,90 <span class="extern" aria-hidden="true">↗</span></a></p>'
+    '<p><a href="/#amostra">Ver uma ideia do capítulo 1</a> · <a href="{whatsapp}">Mandar este guia para o meu WhatsApp <span class="extern" aria-hidden="true">↗</span></a></p></aside>'
 )
+BOOK_END = ("O livro RECOMEÇO junta tudo num caminho só: pôr as dívidas no papel, decidir a ordem, "
+            "negociar sem aceitar no impulso e manter o acordo, mesmo com renda que muda.")
 MID_START, MID_END = "<!-- oferta-meio:inicio -->", "<!-- oferta-meio:fim -->"
 
 
-def mid_offer(slug: str, h1: str) -> str:
+def mid_offer(slug: str, h1: str, text: str) -> str:
     url = f"{ORIGIN}/guias/{slug}/"
-    return MID_OFFER.format(href=CHECKOUT.format(slug=slug, pos="meio_guia"), whatsapp=whatsapp_share(h1, url, "Guia gratuito do RECOMEÇO, para ler depois"))
+    return MID_OFFER.format(text=esc(text), href=CHECKOUT.format(slug=slug, pos="meio_guia"),
+                            whatsapp=whatsapp_share(h1, url, "Guia gratuito do RECOMEÇO, para ler depois"))
 
 
-def with_mid_offer(body: str, slug: str, h1: str) -> str:
-    """Põe a oferta do livro depois da segunda seção, onde a leitora já recebeu ajuda e ainda está lendo."""
+def with_mid_offer(page: dict) -> str:
+    """Põe a ponte e a oferta depois da segunda seção, onde a leitora já recebeu ajuda e ainda está lendo.
+
+    "ponte" (opcional) leva a outro guia. "oferta_meio": false tira a oferta de páginas sobre ameaça,
+    vício, moradia ou falta do básico; a compra continua no menu e no fim.
+    """
+    slug, body = page["slug"], with_budget_downloads(page["body"])
     parts = body.split("</section>")
     if len(parts) < 4:
         raise SystemExit(f"{slug}: poucas seções para a oferta do meio")
-    return "</section>".join(parts[:2]) + "</section>\n        " + mid_offer(slug, h1) + "</section>".join(parts[2:])
+    extra = ""
+    if page.get("ponte"):
+        p = page["ponte"]
+        extra += f'<p class="ponte"><strong>{esc(p["pergunta"])}</strong> <a href="{esc(p["href"])}">{esc(p["link"])}</a>.</p>'
+    if page.get("oferta_meio", True):
+        extra += mid_offer(slug, page["h1"], page["buy"]["text"])
+    return "</section>".join(parts[:2]) + "</section>\n        " + extra + "</section>".join(parts[2:])
+
+
+def check_guide_links(page: dict, titles: dict[str, str]) -> None:
+    """Todo guia leva, no próprio texto, a outro guia. "sem_ponte" registra o motivo de uma exceção."""
+    own = f"/guias/{page['slug']}/"
+    links = {href.split("#")[0] for href in re.findall(r'href="(/guias/[^"]+)"', page["body"])} & set(titles) - {own}
+    if not links and not page.get("sem_ponte"):
+        raise SystemExit(f"{page['slug']}: falta no texto um link para outro guia (ou o campo \"sem_ponte\" com o motivo)")
+    ponte = page.get("ponte")
+    if ponte and (ponte["href"] not in titles or ponte["href"] == own):
+        raise SystemExit(f"{page['slug']}: ponte para guia desconhecido ou para a própria página: {ponte['href']}")
 
 
 # Guias escritos à mão recebem a mesma oferta do meio e os mesmos links de tema, entre marcadores.
-MANUAL_GUIDES = ("organizar-dividas", "negociar-dividas", "acordo-cabe-no-orcamento")
+MANUAL_GUIDES = {
+    "organizar-dividas": "O livro mostra como manter esta lista viva: revisar o mês, negociar uma dívida por vez e não voltar ao começo.",
+    "negociar-dividas": "O livro ajuda a chegar à conversa com o limite já definido e a conferir a proposta antes do primeiro pagamento.",
+    "acordo-cabe-no-orcamento": "O livro ajuda a calcular o limite do mês fraco e a levar o acordo até a última parcela.",
+}
 THEME_START, THEME_END = "<!-- tema:inicio -->", "<!-- tema:fim -->"
 
 
@@ -650,7 +681,7 @@ def refresh_manual(slug: str, titles: dict[str, str], pages: list[dict]) -> None
     path = SITE / "guias" / slug / "index.html"
     source = path.read_text(encoding="utf-8")
     h1 = re.search(r'<h1[^>]*>(.*?)</h1>', source, re.S).group(1)
-    offer = MID_START + mid_offer(slug, html.unescape(re.sub(r"<[^>]+>", "", h1))) + MID_END
+    offer = MID_START + mid_offer(slug, html.unescape(re.sub(r"<[^>]+>", "", h1)), MANUAL_GUIDES[slug]) + MID_END
     if MID_START in source:
         source = re.sub(re.escape(MID_START) + r".*?" + re.escape(MID_END), lambda _m: offer, source, flags=re.S)
     else:
@@ -707,6 +738,10 @@ def render_hub(pages: list[dict]) -> str:
             f'{"".join(parts)}{HUB_END}')
 
 
+# Data da última mudança real no texto da home. Atualize junto com site/index.html.
+HOME_MODIFIED = "2026-12-28"
+
+
 def render_sitemap(pages: list[dict]) -> str:
     current = (SITE / "sitemap.xml").read_text(encoding="utf-8")
     lastmods = dict(re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>", current))
@@ -714,7 +749,8 @@ def render_sitemap(pages: list[dict]) -> str:
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">']
     for route in MANUAL_URLS:
         loc = ORIGIN + route
-        lines.append(f"  <url><loc>{loc}</loc><lastmod>{manual_lastmod(route) or lastmods[loc]}</lastmod></url>")
+        lastmod = {"/": HOME_MODIFIED, "/guias/": max(p["modified"] for p in pages)}.get(route) or manual_lastmod(route) or lastmods[loc]
+        lines.append(f"  <url><loc>{loc}</loc><lastmod>{lastmod}</lastmod></url>")
     for p in pages:
         lines.append(f"  <url><loc>{ORIGIN}/guias/{p['slug']}/</loc><lastmod>{p['modified']}</lastmod></url>")
     lines.append(f"  <url><loc>{ORIGIN}/guias/{VIDEO_HUB}/</loc><lastmod>{video_hub_modified()}</lastmod></url>")
@@ -750,6 +786,8 @@ def main() -> None:
         if unknown or repeated or set(members) & NO_CLUSTER:
             raise SystemExit(f"CLUSTERS[{key}]: guias inexistentes {sorted(unknown)}, repetidos {sorted(repeated)} ou sem tema")
         seen |= set(members)
+    for page in pages:
+        check_guide_links(page, titles)
     thumb = cover_thumb()
     for page in pages:
         write(SITE / "guias" / page["slug"] / "index.html", render(page, titles, thumb, pages))

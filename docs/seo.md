@@ -101,6 +101,13 @@ cada guia gerado tem uma oferta curta depois da segunda seção (`s2=meio_guia`)
 um link para enviar o guia pelo WhatsApp. Compare `meio_guia` com `pos_leitura`
 e `menu` por guia para decidir se a oferta do meio fica.
 
+Desde 28 de dezembro de 2026, o bloco do meio usa o `buy.text` de cada guia e tem
+botão. No JSON do guia, `oferta_meio: false` tira esse bloco de temas sensíveis,
+`ponte` (`pergunta`, `link`, `href`) põe um convite para outro guia no mesmo lugar,
+e `sem_ponte` registra o motivo de um guia não ter link interno no texto. Ao mudar
+a home, atualize `HOME_MODIFIED` em `scripts/build_guides.py`. Decisões, votos e
+prazos a reconferir: [revisão de 28/12](seo-pesquisa/2026-12-28-rodadas-adversariais.md).
+
 Na Kiwify, filtre vendas por `src=site_recomeco`, `s1` (página), `s2`
 (posição do CTA) e `s3=conversao_v2` (versão da oferta). Os links usam parâmetros estáticos e não encaminham
 informações do visitante, respostas do quiz ou valores das ferramentas.

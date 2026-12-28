@@ -1,20 +1,25 @@
 <!--
 {
-  "title": "Registrato: consultar dívidas no Banco Central de graça",
-  "description": "Como usar o Registrato do Banco Central: entrar com o gov.br, ver empréstimos e dívidas com bancos e entender por que ninguém limpa o nome no Bacen.",
+  "title": "Dívida no Bacen: como ver no Registrato e com quem resolver",
+  "description": "Veja como consultar suas dívidas com bancos no Registrato, o que quer dizer ter o nome no Bacen e com quem falar para pagar ou corrigir. É de graça.",
   "h1": "Registrato: como ver suas dívidas com bancos no Banco Central",
   "crumb": "Registrato",
   "eyebrow": "Nome sujo e score",
   "intent": "Quero ver todas as minhas dívidas com bancos num lugar só.",
-  "lead": "O Registrato é um serviço gratuito do Banco Central. Nele você vê empréstimos, financiamentos, cartões e outras dívidas com bancos e financeiras, além das contas abertas no seu CPF e das chaves Pix. É uma das melhores formas de descobrir dívidas que você nem lembrava.",
+  "lead": "Para ver suas dívidas com bancos, entre no Registrato pelo site do Banco Central com a conta gov.br prata ou ouro. É de graça. A dívida que aparece ali é com o banco que informou, e não com o Banco Central. É com esse banco que você negocia, paga ou pede a correção.",
   "published": "2026-12-05",
-  "modified": "2026-12-05",
+  "modified": "2026-12-28",
   "tool": {"text": "Passe para o caderno cada dívida que aparecer no Registrato, com o banco, o valor e a situação.", "href": "/#ferramenta-dividas", "label": "Abrir o inventário de dívidas"},
   "buy": {"text": "O livro mostra o que fazer depois da consulta: ordenar as dívidas, preparar a conversa com o banco e conferir o acordo.", "label": "Comprar o livro e organizar as dívidas"},
   "sources": [
+    ["Emitir Relatório de Empréstimos e Financiamentos (SCR) · gov.br", "https://www.gov.br/pt-br/servicos/obter-relatorio-do-sistema-de-informacoes-de-credito-scr"],
     ["Registrato · Banco Central", "https://www.bcb.gov.br/cidadaniafinanceira/registrato"],
     ["Sistema de Informações de Crédito (SCR) · Banco Central", "https://www.bcb.gov.br/estabilidadefinanceira/scr"],
-    ["Como aumentar o nível da conta gov.br", "https://www.gov.br/governodigital/pt-br/identidade/conta-gov-br"]
+    ["Glossário de termos financeiros (SCR) · Banco Central", "https://www.bcb.gov.br/content/cidadaniafinanceira/documentos_cidadania/Informacoes_gerais/glossario_cidadania_financeira.pdf"],
+    ["Quando os dados do Registrato são atualizados · Banco Central", "https://www.bcb.gov.br/meubc/faqs/p/os-relatorios-do-registrato-sao-atualizados-ate-a-data-da-minha-solicitacao"],
+    ["Como aumentar o nível da conta gov.br", "https://www.gov.br/governodigital/pt-br/identidade/conta-gov-br"],
+    ["Ativar a verificação em duas etapas · gov.br", "https://www.gov.br/governodigital/pt-br/acessibilidade-e-usuario/atendimento-gov.br/duvidas-na-conta-gov.br/ativar-a-verificacao-em-duas-etapas"],
+    ["Registrar reclamação · Banco Central", "https://www.bcb.gov.br/meubc/registrar_reclamacao"]
   ],
   "related": [
     ["Se já viu as dívidas e quer resolver", "/guias/limpar-o-nome/"],
@@ -23,27 +28,49 @@
   ]
 }
 -->
-      <section id="o-que-mostra">
-        <h2>1. O que aparece no Registrato</h2>
-        <ul><li><strong>Empréstimos e financiamentos:</strong> dívidas com bancos e financeiras, em dia ou atrasadas, informadas ao Sistema de Informações de Crédito (SCR).</li><li><strong>Contas e relacionamentos:</strong> em quais bancos existe conta ou outro vínculo no seu CPF.</li><li><strong>Chaves Pix</strong> cadastradas no seu nome.</li><li><strong>Cheques sem fundo</strong> e operações de câmbio, se houver.</li></ul>
-        <p>Dívidas com lojas, contas de luz, água, telefone e escola normalmente não aparecem. Para elas, consulte Serasa, Boa Vista e SPC.</p>
+      <section id="nome-no-bacen">
+        <h2>Meu nome está no Bacen. O que isso quer dizer?</h2>
+        <p>Quer dizer que um banco ou uma financeira informou ao Banco Central um empréstimo, um cartão ou outro crédito no seu CPF. Pode ser uma dívida atrasada. Pode ser também uma conta que você paga em dia.</p>
+        <p>Bacen é o apelido do Banco Central. Ele não emprestou o dinheiro e não é o dono da dívida. Ele só guarda o que os bancos informam, num sistema chamado SCR. O Registrato é o serviço em que você vê esses dados.</p>
       </section>
       <section id="passo-a-passo">
-        <h2>2. Passo a passo para consultar</h2>
-        <ol><li>Digite você mesmo o endereço do Banco Central (bcb.gov.br) e procure por “Registrato”.</li><li>Entre com a sua conta gov.br. É preciso ter conta nível prata ou ouro, com a verificação em duas etapas ativada. Dá para subir de nível com reconhecimento facial no aplicativo gov.br ou pelo seu banco.</li><li>Escolha o relatório de “Empréstimos e Financiamentos”.</li><li>Veja cada operação: banco, tipo, valor e situação (a vencer, vencida ou em prejuízo).</li></ol>
-        <div class="guide-example"><h3>Cuidado</h3><p>O Registrato é gratuito e não pede pagamento. Site que cobra para “consultar no Bacen” ou para “liberar valores” é golpe.</p></div>
+        <h2>Como consultar minhas dívidas no Registrato?</h2>
+        <ol><li>Digite você mesma o endereço do Banco Central: <strong>bcb.gov.br</strong>. Procure por “Registrato”.</li><li>Entre com a sua conta gov.br. Ela precisa ser prata ou ouro e ter a verificação em duas etapas ligada. Dá para subir de nível com reconhecimento facial no aplicativo gov.br ou pelo seu banco. A verificação em duas etapas é ligada no mesmo aplicativo, em Segurança da conta.</li><li>Escolha o relatório de “Empréstimos e Financiamentos”.</li><li>Anote o nome de cada banco, o tipo da dívida, o valor e se está em dia ou em atraso.</li></ol>
+        <div class="guide-example"><h3>Cuidado com golpe</h3><p>O Registrato é de graça. Não pague para “consultar o Bacen”, “limpar o Bacen” ou “liberar valores”. Não entre por link que chegou no WhatsApp.</p></div>
+      </section>
+      <section id="o-que-mostra">
+        <h2>O que aparece no Registrato e o que não aparece?</h2>
+        <ul><li><strong>Empréstimos e financiamentos:</strong> dívidas com bancos e financeiras, em dia ou em atraso. O cartão de crédito entra aqui.</li><li><strong>Contas:</strong> os bancos em que existe conta ou outro vínculo no seu CPF.</li><li><strong>Chaves Pix</strong> cadastradas no seu nome.</li><li><strong>Cheques sem fundo</strong> e operações de câmbio, se houver.</li></ul>
+        <p>Carnê feito direto com a loja, conta de luz, água e telefone normalmente não aparecem. Para essas dívidas, veja <a href="/guias/consultar-cpf-gratis/">como consultar o CPF de graça</a> e confira também as contas em casa.</p>
       </section>
       <section id="ler">
-        <h2>3. Como entender o relatório</h2>
-        <p><strong>A vencer</strong> são parcelas que ainda não venceram. <strong>Vencido</strong> é o que está atrasado. <strong>Prejuízo</strong> é a dívida que o banco considera difícil de receber e lançou como perda no balanço. Ela não deixou de existir, e o banco ainda pode cobrar e negociar.</p>
-        <p>Se uma operação não for sua, entre em contato com o banco que a informou e peça a correção. Se não resolver, registre reclamação no Banco Central ou no Consumidor.gov.br.</p>
+        <h2>Como entender o relatório?</h2>
+        <ul><li><strong>A vencer:</strong> parcelas que ainda não venceram.</li><li><strong>Vencido:</strong> o que está atrasado.</li><li><strong>Prejuízo:</strong> se essa palavra aparecer, quer dizer que o banco lançou a dívida como perda nas contas dele. Ela não foi perdoada, e o banco ainda pode cobrar e negociar.</li></ul>
+        <div class="guide-example"><h3>Exemplo em reais</h3><p>Lourdes abriu o relatório e achou duas linhas. No banco A, um empréstimo com R$ 900 a vencer e nada vencido: está em dia. No banco B, um cartão com R$ 1.350 vencido: está atrasado. Ela não precisa fazer nada com a primeira linha, só continuar pagando. Para a segunda, vai falar com o banco B.</p></div>
+        <p>O relatório não é atualizado na hora. Confira a data dos dados e peça ao banco o saldo de hoje antes de fechar um acordo.</p>
+      </section>
+      <section id="pagar">
+        <h2>Como pagar uma dívida que aparece no Bacen?</h2>
+        <p>Você paga ao banco que informou a dívida. O Banco Central não recebe esse pagamento, não dá desconto e não manda boleto de acordo.</p>
+        <ol><li>Veja no relatório o nome do banco ou da financeira.</li><li>Entre no aplicativo ou ligue para o número oficial. Pergunte o saldo e se a dívida ainda é dele ou foi vendida para outra empresa.</li><li>Peça a proposta por escrito, com a entrada, as parcelas e o total.</li><li>Só aceite se couber num mês fraco. Guarde os comprovantes.</li></ol>
+        <p>O guia <a href="/guias/negociar-dividas/">como negociar dívidas com o credor</a> tem um roteiro do que falar.</p>
+      </section>
+      <section id="paguei">
+        <h2>Paguei a dívida. Quando ela sai do Registrato?</h2>
+        <p>Não conte com a mudança no mesmo dia. Quem manda a informação é o banco, e o relatório leva um tempo para mostrar o pagamento. Os meses antigos podem continuar mostrando que a dívida existia, porque o relatório guarda o histórico.</p>
+        <p>Guarde o comprovante e peça ao banco a <a href="/guias/carta-de-quitacao/">carta de quitação</a>. Se a dívida paga continuar aparecendo como atrasada nos relatórios novos, peça a correção ao banco e anote o protocolo.</p>
+      </section>
+      <section id="nome-sujo">
+        <h2>Estar no Registrato é ter o nome sujo?</h2>
+        <p>Não. Nome sujo é ter uma dívida anotada na Serasa, no SPC ou na Boa Vista. O sistema do Banco Central mostra também as dívidas em dia. Mas os bancos podem consultar esses dados, com a sua autorização, quando você pede crédito. Um atraso ali pode pesar na resposta.</p>
+        <p>Seu nome está limpo e o banco negou crédito? Veja <a href="/guias/nome-limpo-sem-credito/">nome limpo e sem crédito: o que pode ser</a>.</p>
       </section>
       <section id="limpar-bacen">
-        <h2>4. Dá para “limpar o nome no Bacen”?</h2>
-        <p>Não existe serviço que limpe o Registrato ou o SCR. O que aparece lá é informado pelos bancos. Quando você quita ou renegocia, o banco atualiza a informação nos meses seguintes. Quem oferece “limpeza do Bacen” por uma taxa está vendendo algo que não existe.</p>
-        <p>Para resolver uma dívida com banco, negocie pelo aplicativo ou pela agência e siga o guia <a href="/guias/limpar-o-nome/">como limpar o nome</a>.</p>
+        <h2>Dá para limpar o nome no Bacen?</h2>
+        <p>Não existe serviço pago que apague o Registrato. Se a dívida é sua, o caminho é negociar com o banco. Se a dívida não é sua ou o valor está errado, peça a correção ao banco que informou. Se ele não resolver, registre uma reclamação no Banco Central ou veja <a href="/guias/reclamar-procon-consumidor-gov/">como reclamar no Procon e no Consumidor.gov.br</a>.</p>
       </section>
       <section id="depois">
-        <h2>5. O que fazer com o que encontrou</h2>
-        <p>Junte o que apareceu no Registrato com o que apareceu na Serasa, na Boa Vista e no SPC numa lista só. Assim você enxerga todas as dívidas de uma vez. O guia <a href="/guias/organizar-dividas/">como organizar dívidas com pouco dinheiro</a> mostra como escolher a ordem.</p>
+        <h2>Achei as dívidas. O que faço agora?</h2>
+        <p>Junte numa lista só o que apareceu no Registrato, na Serasa, no SPC e na Boa Vista, e também as contas da casa. A mesma dívida pode aparecer em mais de um lugar, então não some duas vezes.</p>
+        <p>Depois, escolha qual vem primeiro. O guia <a href="/guias/organizar-dividas/">como organizar dívidas com pouco dinheiro</a> mostra a ordem.</p>
       </section>
