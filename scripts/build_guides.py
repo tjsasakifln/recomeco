@@ -211,7 +211,7 @@ def render_video_hub(titles: dict[str, str], thumb: str) -> str:
       {book_aside(VIDEO_HUB, thumb, BOOK_TEXT)}
     </article>"""
     return shell(slug=VIDEO_HUB, url=url, title="Vídeos do RECOMEÇO: dívidas, score e direitos",
-                 description="Vídeos curtos e completos sobre limpar o nome, dívida caducada, score, superendividamento e abono, cada um com transcrição e o guia gratuito.",
+                 description="Vídeos curtos e completos sobre limpar o nome, dívida caducada, score e superendividamento, cada um com transcrição e o guia gratuito.",
                  og_type="website",
                  crumbs=[("Início", "/"), ("Guias", "/guias/"), ("Vídeos", None)], body=body)
 
